@@ -24,7 +24,7 @@ public final class KitRepairRecipe extends CustomRecipe {
   Item i=kit.getItem();
   if(i==Items.IRON_SWORD||i==Items.CHAINMAIL_HELMET||i==Items.CHAINMAIL_CHESTPLATE||i==Items.CHAINMAIL_LEGGINGS)return mat.is(Items.IRON_INGOT);
   if(i==Items.STONE_AXE||i==Items.STONE_SHOVEL||i==Items.STONE_PICKAXE)return mat.is(Items.COBBLESTONE);
-  if(i==Items.LEATHER_BOOTS)return mat.is(Items.LEATHER);
+  if(i==Items.CHAINMAIL_BOOTS)return mat.is(Items.IRON_INGOT);
   if(i==Items.SHIELD)return mat.is(ItemTags.PLANKS)||mat.is(ItemTags.LOGS);
   return false;
  }
