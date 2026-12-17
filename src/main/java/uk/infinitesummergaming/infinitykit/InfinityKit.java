@@ -353,9 +353,6 @@ public final class InfinityKit {
                 || i == Items.NETHERITE_BOOTS;
     }
 
-    private static final Identifier COOKIE_SPRINT_ID =
-            Identifier.fromNamespaceAndPath(MOD_ID, "cookie_sprint");
-
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (fullLavaSet(player) && player.getRemainingFireTicks() > 0) {
@@ -363,30 +360,22 @@ public final class InfinityKit {
             player.clearFire();
             player.setRemainingFireTicks(-20);
         }
-        // Sprint cookie (0.3.4): main-hand cookie + sprinting =
-        // speed bonus, configurable, no fighting restriction.
-        var speed = player.getAttribute(
-                net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-        if (speed != null) {
-            boolean want = false;
-            int bonus = 20;
-            try {
-                want = InfinityKitConfig.COOKIE_SPRINT.get();
-                bonus = InfinityKitConfig.COOKIE_SPRINT_BONUS.get();
-            } catch (RuntimeException ignored) { }
-            want = want && bonus > 0 && player.isSprinting()
-                    && player.getMainHandItem().is(INFINITE_COOKIE.get());
-            if (want) {
-                var modifier = new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                        COOKIE_SPRINT_ID, bonus / 100.0,
-                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-                if (!speed.hasModifier(COOKIE_SPRINT_ID)
-                        || speed.getModifier(COOKIE_SPRINT_ID).amount() != modifier.amount()) {
-                    speed.addTransientModifier(modifier);
-                }
-            } else if (speed.hasModifier(COOKIE_SPRINT_ID)) {
-                speed.removeModifier(COOKIE_SPRINT_ID);
-            }
+        // Sprint cookie (0.3.6): main-hand cookie + sprinting =
+        // Speed II effect, refreshed every tick so it stays at
+        // 5 seconds while held, fades after switching away,
+        // no cooldown switching back. Config plain in [cookie].
+        boolean want = false;
+        int level = 2, seconds = 5;
+        try {
+            want = InfinityKitConfig.COOKIE_SPRINT.get();
+            level = InfinityKitConfig.COOKIE_SPRINT_LEVEL.get();
+            seconds = InfinityKitConfig.COOKIE_SPRINT_SECONDS.get();
+        } catch (RuntimeException ignored) { }
+        if (want && player.isSprinting()
+                && player.getMainHandItem().is(INFINITE_COOKIE.get())) {
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SPEED,
+                    seconds * 20, Math.max(0, level - 1), false, false, true));
         }
     }
 

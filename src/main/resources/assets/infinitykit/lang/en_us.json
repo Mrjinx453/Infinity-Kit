@@ -20,7 +20,7 @@
   "jei.infinitykit.toolbox.3": "Upgrade: kit item + toolbox + 2 of the next material, in a crafting grid or smithing table (toolbox in template slot). Upgrade needs the toolbox; repair works without it. Armour leather > chain > iron > gold > diamond > netherite; tools stone > iron > gold > diamond > netherite.",
   "jei.infinitykit.toolbox.4": "Every tier is tougher than the last. Gold is buffed well past vanilla. Diamond gear has 2500 durability, netherite 4000.",
   "jei.infinitykit.cookie.1": "Infinite Cookie: never quite finished. Eat it, uses drop, they slowly refill. At zero uses it looks cracked until it refills.",
-  "jei.infinitykit.cookie.2": "Soulbound: stays with you through death. Hold it in your main hand and sprint to run faster. Do not feed to parrots.",
+  "jei.infinitykit.cookie.2": "Soulbound: stays with you through death. Hold it in your main hand and sprint for Speed II, fades when you switch away. Do not feed to parrots.",
   "jei.infinitykit.gold.1": "Full gold Infinity Kit armour set: lava and fire cannot hurt you, and you do not burn. Swim in lava.",
   "jei.infinitykit.gold.2": "Kept after upgrading past gold to diamond and netherite. Gold still repairs with gold ingots, not lava.",
   "item.infinitykit.repair_toolbox.smithing": "Also works in a smithing table: toolbox as template, kit item, 2 of next material.",

@@ -1,3 +1,8 @@
+## 0.3.6 — stone tools upgrade, cookie Speed II (17 December 2026)
+
+- Stone axe/shovel/pickaxe/sword upgrade to iron with toolbox + 2 iron ingots (was iron nuggets, Dennis tested ingots and got no result).
+- Cookie sprint is now a real Speed II effect: refreshes while sprinting with cookie in main hand, fades 5 seconds after switching away, no cooldown switching back. Config [cookie] sprint_speed_level / sprint_boost_seconds, plain comments.
+
 ## 0.3.5a — toolbox stack/dupe hotfix (17 December 2026)
 
 - Toolbox kept via recipe remainder copy; grow trick removed (duped toolbox to stack of 2 on upgrade). Toolbox max stack 1, stacked toolbox rejected in grid. Shift-click safe, toolbox not consumed in repair/upgrade/smithing.

@@ -12,7 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.core.component.DataComponents;
 
 /** Upgrade paths. Armour leather>chain>iron>gold>diamond>netherite;
- * other gear stone/leather>iron (nuggets)>gold>diamond>netherite.
+ * other gear stone/leather>iron>gold>diamond>netherite.
  * Modded steps beyond netherite are data-driven via config:
  * "fromItemId|materialItemId|toItemId" entries. */
 public final class KitTiers {
@@ -44,11 +44,11 @@ public final class KitTiers {
             s(Items.DIAMOND_CHESTPLATE, Items.NETHERITE_INGOT, Items.NETHERITE_CHESTPLATE, "netherite"),
             s(Items.DIAMOND_LEGGINGS, Items.NETHERITE_INGOT, Items.NETHERITE_LEGGINGS, "netherite"),
             s(Items.DIAMOND_BOOTS, Items.NETHERITE_INGOT, Items.NETHERITE_BOOTS, "netherite"),
-            // Other gear: stone -> iron costs iron nuggets (the nugget stage)
-            s(Items.STONE_AXE, Items.IRON_NUGGET, Items.IRON_AXE, "iron"),
-            s(Items.STONE_SHOVEL, Items.IRON_NUGGET, Items.IRON_SHOVEL, "iron"),
-            s(Items.STONE_PICKAXE, Items.IRON_NUGGET, Items.IRON_PICKAXE, "iron"),
-            s(Items.STONE_SWORD, Items.IRON_NUGGET, Items.IRON_SWORD, "iron"),
+            // Other gear: stone -> iron costs iron ingots (0.3.6, Dennis tested ingots)
+            s(Items.STONE_AXE, Items.IRON_INGOT, Items.IRON_AXE, "iron"),
+            s(Items.STONE_SHOVEL, Items.IRON_INGOT, Items.IRON_SHOVEL, "iron"),
+            s(Items.STONE_PICKAXE, Items.IRON_INGOT, Items.IRON_PICKAXE, "iron"),
+            s(Items.STONE_SWORD, Items.IRON_INGOT, Items.IRON_SWORD, "iron"),
             s(Items.IRON_SWORD, Items.GOLD_INGOT, Items.GOLDEN_SWORD, "gold"),
             s(Items.IRON_AXE, Items.GOLD_INGOT, Items.GOLDEN_AXE, "gold"),
             s(Items.IRON_SHOVEL, Items.GOLD_INGOT, Items.GOLDEN_SHOVEL, "gold"),

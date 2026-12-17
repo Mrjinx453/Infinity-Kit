@@ -17,6 +17,8 @@ public final class InfinityKitConfig {
     public static final ModConfigSpec.BooleanValue POWDERED_SNOW_BOOTS;
     public static final ModConfigSpec.BooleanValue COOKIE_SPRINT;
     public static final ModConfigSpec.IntValue COOKIE_SPRINT_BONUS;
+    public static final ModConfigSpec.IntValue COOKIE_SPRINT_LEVEL;
+    public static final ModConfigSpec.IntValue COOKIE_SPRINT_SECONDS;
 
     static {
         BUILDER.push("kit");
@@ -44,12 +46,21 @@ public final class InfinityKitConfig {
                 .comment("Seconds for one bite of the infinite cookie to come back.")
                 .defineInRange("recharge_seconds", 30, 1, 86400);
         COOKIE_SPRINT = BUILDER
-                .comment("Hold the infinite cookie in your main hand and sprint to run faster.",
+                .comment("Hold the infinite cookie in your main hand and sprint to get a Speed boost.",
+                        "The boost refreshes while you keep sprinting with the cookie held.",
+                        "Switch away and it fades. Switch back and it starts again, no cooldown.",
                         "Set to false to turn this off. Fighting is still allowed.")
                 .define("sprint_enabled", true);
+        COOKIE_SPRINT_LEVEL = BUILDER
+                .comment("Speed level while sprinting with the cookie.",
+                        "Example: 2 means Speed II. 1 means Speed I.")
+                .defineInRange("sprint_speed_level", 2, 1, 5);
+        COOKIE_SPRINT_SECONDS = BUILDER
+                .comment("Seconds the Speed boost lasts before it needs refreshing.",
+                        "Example: 5 means the boost fades 5 seconds after you stop or switch away.")
+                .defineInRange("sprint_boost_seconds", 5, 1, 60);
         COOKIE_SPRINT_BONUS = BUILDER
-                .comment("How much faster sprinting with the cookie is, in percent.",
-                        "Example: 20 means 20 percent faster. 0 means no bonus.")
+                .comment("Old percent bonus, kept so old config files still load. Not used now Speed level does the job.")
                 .defineInRange("sprint_speed_bonus_percent", 20, 0, 100);
         BUILDER.pop();
 
