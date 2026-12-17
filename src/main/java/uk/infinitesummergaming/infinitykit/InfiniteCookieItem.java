@@ -3,6 +3,8 @@ package uk.infinitesummergaming.infinitykit;
 import java.util.function.Consumer;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -61,6 +63,7 @@ public final class InfiniteCookieItem extends Item {
             result.setCount(1);
         }
         InfinityKit.spendCookieUse(result, level.getGameTime());
+        updateModel(result);
         return result;
     }
 
@@ -69,7 +72,14 @@ public final class InfiniteCookieItem extends Item {
         // Once a second is plenty for a once-a-minute recharge.
         if (level.getGameTime() % 20L == 0L) {
             InfinityKit.applyCookieRecharge(stack, level.getGameTime());
+            updateModel(stack);
         }
+    }
+
+    private static void updateModel(ItemStack stack) {
+        stack.set(DataComponents.ITEM_MODEL,
+            ResourceLocation.fromNamespaceAndPath("infinitykit",
+                InfinityKit.cookieUses(stack) <= 0 ? "infinite_cookie_cracked" : "infinite_cookie"));
     }
 
     @Override
