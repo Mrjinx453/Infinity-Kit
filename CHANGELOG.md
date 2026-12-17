@@ -1,3 +1,9 @@
+## 0.3.7a — toolbox grid hotfix, basic kit, fly fade (17 December 2026)
+
+- Crafting-grid upgrade/repair no longer consumes the toolbox. Root cause: with exactly enough material, the crafted-event shrink made the recipe stop matching, vanilla returned the input stacks as remainders and shrank the toolbox away. Now the toolbox is restored after the take if its slot is empty (same shape as the smithing fix), shift-click safe, no dupe.
+- `/ik give basic` now gives just cookie, torches, lanterns and toolbox. Chain is the full starter kit.
+- /fly fade is Slow Falling by default. Config [commands] fly_fade_effect = "slow_falling" or "levitation", plain comments; fly_fade_levitation_seconds still sets how long.
+
 ## 0.3.7 — smithing fix, toggles, starter extras, /fly, weapon buff (17 December 2026)
 
 - Smithing table no longer consumes the toolbox. Root cause: old grow+slot.set was capped back to stack 1 by the container, then vanilla shrank it away. Now toolbox copy is restored after the take; exactly 2 materials consumed, shift-click safe.

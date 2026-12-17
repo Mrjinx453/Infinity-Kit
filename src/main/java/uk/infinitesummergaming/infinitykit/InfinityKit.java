@@ -411,12 +411,19 @@ public final class InfinityKit {
                 player.getAbilities().flying = false;
                 player.onUpdateAbilities();
                 int fade = 30;
-                try { fade = InfinityKitConfig.FLY_FADE_SECONDS.get(); }
-                catch (RuntimeException ignored) { }
+                String fadeEffect = "slow_falling";
+                try {
+                    fade = InfinityKitConfig.FLY_FADE_SECONDS.get();
+                    fadeEffect = InfinityKitConfig.FLY_FADE_EFFECT.get();
+                } catch (RuntimeException ignored) { }
                 if (fade > 0) {
+                    // 0.3.7a (Dennis): Slow Falling fade, config
+                    // choice levitation / slow_falling.
+                    var effect = "levitation".equalsIgnoreCase(fadeEffect)
+                            ? net.minecraft.world.effect.MobEffects.LEVITATION
+                            : net.minecraft.world.effect.MobEffects.SLOW_FALLING;
                     player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                            net.minecraft.world.effect.MobEffects.LEVITATION,
-                            fade * 20, 0, false, false, true));
+                            effect, fade * 20, 0, false, false, true));
                 }
                 player.sendSystemMessage(Component.translatable("infinitykit.fly.ended"));
             } else if (left <= 20L * 60L && FLY_WARNED.add(player.getUUID())) {
@@ -492,6 +499,20 @@ public final class InfinityKit {
      * grants lava immunity, diamond/netherite count as passed
      * through gold (immunity kept, per design). */
     private static void giveTierKit(ServerPlayer player, String tier) {
+        // 0.3.7a (Dennis): basic kit is just cookie, torches,
+        // lanterns and toolbox. Chain is the full starter kit.
+        if ("basic".equals(tier)) {
+            give(player, makeCookie());
+            give(player, new ItemStack(REPAIR_TOOLBOX.get()));
+            int torches = 16, lanterns = 2;
+            try {
+                torches = InfinityKitConfig.STARTER_TORCHES.get();
+                lanterns = InfinityKitConfig.STARTER_LANTERNS.get();
+            } catch (RuntimeException ignored) { }
+            if (torches > 0) give(player, new ItemStack(Items.TORCH, torches));
+            if (lanterns > 0) give(player, new ItemStack(Items.LANTERN, lanterns));
+            return;
+        }
         Item[] armour;
         Item[] tools;
         switch (tier) {

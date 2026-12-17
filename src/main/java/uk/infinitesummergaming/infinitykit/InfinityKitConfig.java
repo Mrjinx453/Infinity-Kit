@@ -27,6 +27,7 @@ public final class InfinityKitConfig {
     public static final ModConfigSpec.BooleanValue FLY_ENABLED;
     public static final ModConfigSpec.IntValue FLY_MINUTES;
     public static final ModConfigSpec.IntValue FLY_FADE_SECONDS;
+    public static final ModConfigSpec.ConfigValue<String> FLY_FADE_EFFECT;
     public static final ModConfigSpec.DoubleValue WEAPON_DAMAGE_BONUS;
     public static final ModConfigSpec.DoubleValue AXE_SPEED_BONUS;
 
@@ -115,8 +116,15 @@ public final class InfinityKitConfig {
         FLY_MINUTES = BUILDER
                 .comment("Minutes of flight one /fly gives. Example: 20 means 20 minutes.")
                 .defineInRange("fly_minutes", 20, 1, 1440);
+        FLY_FADE_EFFECT = BUILDER
+                .comment("Effect when /fly runs out, for a soft landing.",
+                        "Write slow_falling to drift down slowly, or levitation to float up gently.",
+                        "Example: fly_fade_effect = \"slow_falling\"")
+                .define("fly_fade_effect", "slow_falling",
+                        v -> v instanceof String s
+                                && (s.equalsIgnoreCase("slow_falling") || s.equalsIgnoreCase("levitation")));
         FLY_FADE_SECONDS = BUILDER
-                .comment("Seconds of Levitation when /fly runs out, for a soft landing.",
+                .comment("Seconds the fade effect lasts when /fly runs out.",
                         "Example: 30 means 30 seconds to drift down. Set 0 for no fade (you just fall).")
                 .defineInRange("fly_fade_levitation_seconds", 30, 0, 300);
         BUILDER.pop();
