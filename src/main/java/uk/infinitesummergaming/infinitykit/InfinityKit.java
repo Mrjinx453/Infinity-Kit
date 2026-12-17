@@ -315,18 +315,9 @@ public final class InfinityKit {
         } else {
             return;
         }
-        // 0.3.4: toolbox never consumed. Grow it by 1 now; vanilla
-        // ResultSlot shrinks every grid slot by 1 right after this
-        // event, net toolbox count unchanged. (Remainder route
-        // lost the toolbox on diamond->netherite in 0.3.3a.)
-        for (int i = 0; i < grid.getContainerSize(); i++) {
-            ItemStack s = grid.getItem(i);
-            if (s.is(REPAIR_TOOLBOX.get())) {
-                s.grow(1);
-                grid.setItem(i, s);
-                break;
-            }
-        }
+        // 0.3.5a: toolbox kept via recipe remainder COPY, not grow.
+        // Grow duped it (stack of 2) when this event fired without
+        // a matching vanilla shrink on shift-click.
         int extra = cost - 1;
         for (int i = 0; i < grid.getContainerSize() && extra > 0; i++) {
             ItemStack s = grid.getItem(i);

@@ -41,7 +41,7 @@ public abstract class SmithingMenuMixin {
             menu.getSlot(SmithingMenu.ADDITIONAL_SLOT).set(addition);
         }
         ItemStack template = menu.getSlot(SmithingMenu.TEMPLATE_SLOT).getItem();
-        if (!template.isEmpty()) {
+        if (template.getCount() == 1) {
             template.grow(1);
             menu.getSlot(SmithingMenu.TEMPLATE_SLOT).set(template);
         }

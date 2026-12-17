@@ -1,3 +1,7 @@
+## 0.3.5a — toolbox stack/dupe hotfix (17 December 2026)
+
+- Toolbox kept via recipe remainder copy; grow trick removed (duped toolbox to stack of 2 on upgrade). Toolbox max stack 1, stacked toolbox rejected in grid. Shift-click safe, toolbox not consumed in repair/upgrade/smithing.
+
 ## 0.3.5 — give commands for every tier (17 December 2026)
 
 - `/ik give basic|chain|iron|gold|diamond|netherite [player]` (also `/infinitykit give ...`): full kit at that tier for testing/replacement. Basic/chain = starter kit, iron = full iron, no lava immunity below gold.

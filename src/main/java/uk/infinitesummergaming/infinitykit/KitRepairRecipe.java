@@ -32,7 +32,7 @@ public final class KitRepairRecipe extends CustomRecipe {
     private static Match match(CraftingInput in) {
         int toolboxCount = 0;
         for (int i = 0; i < in.size(); i++) {
-            if (in.getItem(i).is(InfinityKit.REPAIR_TOOLBOX.get())) toolboxCount++;
+            if (in.getItem(i).is(InfinityKit.REPAIR_TOOLBOX.get())) { if (in.getItem(i).getCount() != 1) return null; toolboxCount++; }
         }
         if (toolboxCount > 1) return null;
         boolean toolbox = toolboxCount == 1;
@@ -91,11 +91,21 @@ public final class KitRepairRecipe extends CustomRecipe {
         // made 7+6=13. So material remainder is EMPTY here; the
         // extra cost-1 is consumed in ItemCraftedEvent (InfinityKit),
         // vanilla takes its 1, leftovers simply stay in the slot.
-        // Toolbox: NOT returned here. 0.3.4: ItemCraftedEvent grows
-        // the toolbox by 1 before vanilla shrinks the grid, net
-        // effect toolbox kept (remainder route lost it on
-        // diamond->netherite in 0.3.3a testing).
-        return NonNullList.withSize(in.size(), ItemStack.EMPTY);
+        // Toolbox: return a COPY as remainder (0.3.5a). Vanilla
+        // shrinks the slot 1->0 then sets the remainder, net kept.
+        // Copy is essential: returning the input stack itself lets
+        // the shrink mutate the remainder to empty (0.3.3a loss).
+        // Grow trick removed: event can fire without a matching
+        // shrink (shift-click), duping the toolbox to a stack of 2.
+        NonNullList<ItemStack> remaining = NonNullList.withSize(in.size(), ItemStack.EMPTY);
+        for (int i = 0; i < in.size(); i++) {
+            if (in.getItem(i).is(InfinityKit.REPAIR_TOOLBOX.get())) {
+                ItemStack copy = in.getItem(i).copy();
+                copy.setCount(1);
+                remaining.set(i, copy);
+            }
+        }
+        return remaining;
     }
 
     @Override
