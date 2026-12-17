@@ -83,8 +83,8 @@ The kit you start with is the kit you keep and upgrade, rather than throw away.
 
 ### Upgrades
 
-- [ ] Upgrade through vanilla materials, including iron, gold, diamond and netherite.
-- [ ] Make the upgrade path extensible for modded materials in packs such as ATM and EVO 2.
+- [x] Upgrade through vanilla materials (0.3.0, awaiting test), including iron, gold, diamond and netherite.
+- [x] Make the upgrade path extensible (0.3.0 config) for modded materials in packs such as ATM and EVO 2.
 - [ ] Continue progression beyond netherite where suitable modded materials exist.
 - [ ] Decide the exact upgrade method and costs.
 - [ ] Make upgrades cumulative: abilities unlocked at earlier material tiers are kept when upgrading further, rather than being replaced.
@@ -93,7 +93,7 @@ The kit you start with is the kit you keep and upgrade, rather than throw away.
 ### Gold and lava
 
 - [ ] Make gold genuinely useful, rather than a step to skip.
-- [ ] A full gold armour set makes both the player and the gold gear lava-immune.
+- [x] A full gold armour set (0.3.0, awaiting test) makes both the player and the gold gear lava-immune.
 - [ ] The player can swim in lava without burning.
 - [ ] Lava causes no durability damage to the gold set.
 - [ ] Normal combat wear still applies.
@@ -102,7 +102,7 @@ The kit you start with is the kit you keep and upgrade, rather than throw away.
 
 ### Repair toolbox
 
-- [ ] Add a repair-kit item based on an old-fashioned metal workman’s toolbox.
+- [x] Add a repair-kit item (0.3.0, awaiting test) based on an old-fashioned metal workman’s toolbox.
 - [ ] Visual direction: cartoon-style red box, black handle and silver latches.
 - [ ] Make it usable in the crafting grid to repair an item with its matching material.
 - [ ] One ingot repairs from half durability to full.

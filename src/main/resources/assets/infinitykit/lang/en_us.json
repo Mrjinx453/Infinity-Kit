@@ -5,5 +5,14 @@
   "item.infinitykit.infinite_cookie.uses": "Uses: %s/%s",
   "item.infinitykit.infinite_cookie.refills": "Never quite finished — slowly refills.",
   "item.infinitykit.infinite_cookie.waiting": "All nibbled out — slowly refilling.",
-  "item.infinitykit.infinite_cookie.empty": "The cookie needs a moment to come back."
+  "item.infinitykit.infinite_cookie.empty": "The cookie needs a moment to come back.",
+  "item.infinitykit.repair_toolbox": "Infinity Repair Toolbox",
+  "item.infinitykit.repair_toolbox.use": "Repairs and upgrades soulbound Infinity Kit gear in any crafting grid. Not used up.",
+  "item.infinitykit.repair_toolbox.shift": "Hold Shift for repair costs",
+  "item.infinitykit.repair_toolbox.repair": "Repair: kit item + toolbox + 1 matching material (half durability or better) or 2 (near-broken) = full repair.",
+  "item.infinitykit.repair_toolbox.upgrade": "Upgrade: kit item + toolbox + 2 of the next material. Armour leather > chain > iron > gold > diamond > netherite.",
+  "item.infinitykit.repair_toolbox.shield": "Shield repairs with planks or a log instead of an ingot.",
+  "item.infinitykit.repair_toolbox.gold": "Full gold armour set: lava and fire cannot hurt you or wear the set. Kept after upgrading past gold. Gold still repairs with gold ingots, not lava.",
+  "infinitykit.command.given": "Infinity Kit given.",
+  "infinitykit.command.given_to": "Infinity Kit given to %s."
 }

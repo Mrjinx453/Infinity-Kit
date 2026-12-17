@@ -1,6 +1,20 @@
+## 0.3.1
+- Infinite Cookie shows cracked texture at 0 uses; full texture otherwise/after recharge.
+- Merged upstream 0.2.4 chainmail boots in starter kit and 0.2.5 cracked-cookie work.
+
 # Infinity Kit — Changelog
 
 Newest entries first. The current plan and checklist are in [Infinity Kit Plan & Checklist](Infinity%20Kit%20Plan%20%26%20Checklist.md).
+
+## 0.3.0 — upgrades, gold lava immunity, repair toolbox (17 December 2026)
+
+Status: built, compile/audit verified, awaiting in-game test. Jar: `infinitykit-0.3.0-mc26.1.2-neoforge.jar`.
+
+- Tier upgrades: soulbound kit item + 2 of next material in crafting grid (toolbox optional, returned) or smithing table (toolbox template). Armour leather>chain>iron>gold>diamond>netherite; other gear stone>iron (2 iron nuggets)>gold>diamond>netherite. Damage fraction, enchants and soulbound preserved. Modded steps beyond netherite via config `modded_upgrades` (from|material|to).
+- Full armour set that passed through gold: lava/fire damage cancelled, no fire ticks, kept after upgrading past gold. Combat wear still applies; gold repairs with gold ingots, not lava.
+- Repair Toolbox item (red box texture wired in, cookie texture wired in too): recipe 6 planks down both sides, centre stick/iron ingot/any wool. Grid repair 1 material at half durability or better, 2 near-broken (toolbox required for 2, returned). Shield repairs with planks/log. Plain tooltips explain costs.
+- `/infinitykit give` and `/ik give` (self; gamemaster permission to give another player).
+- Cookie recharge default corrected to 30s.
 
 ## 0.2.3a — cookie stack hotfix (17 December 2026)
 
