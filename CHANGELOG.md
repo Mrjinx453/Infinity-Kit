@@ -1,3 +1,12 @@
+## 0.3.7 — smithing fix, toggles, starter extras, /fly, weapon buff (17 December 2026)
+
+- Smithing table no longer consumes the toolbox. Root cause: old grow+slot.set was capped back to stack 1 by the container, then vanilla shrank it away. Now toolbox copy is restored after the take; exactly 2 materials consumed, shift-click safe.
+- Config [repairs] crafting_grid_repairs / smithing_upgrades, plain comments. Both off = vanilla anvil repair only.
+- Upgrading repairs to full, every tier (damaged diamond -> netherite comes out full).
+- Starter kit: 16 torches + 2 lanterns (config counts). Config extra_items "itemId|count" with commented-out example.
+- /fly: 20 minutes flight (config), 1-minute warning, Levitation 30s fade for soft landing (config). Also /infinitykit fly.
+- Weapons: swords and axes +2 attack damage, axes +0.2 attack speed (config). Applies on give/upgrade/repair/login stamp, never stacks.
+
 ## 0.3.6 — stone tools upgrade, cookie Speed II (17 December 2026)
 
 - Stone axe/shovel/pickaxe/sword upgrade to iron with toolbox + 2 iron ingots (was iron nuggets, Dennis tested ingots and got no result).

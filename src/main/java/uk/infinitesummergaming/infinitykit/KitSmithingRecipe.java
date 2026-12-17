@@ -81,6 +81,7 @@ public final class KitSmithingRecipe extends SimpleSmithingRecipe {
 
     @Override
     public boolean matches(SmithingRecipeInput input, Level level) {
+        if (!InfinityKit.smithingUpgrades()) return false;
         if (!input.template().is(UPGRADE_TEMPLATE)
                 && !input.template().is(InfinityKit.REPAIR_TOOLBOX.get())) return false;
         KitTiers.Step step = KitTiers.stepFor(input.base());

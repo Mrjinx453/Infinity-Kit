@@ -19,6 +19,16 @@ public final class InfinityKitConfig {
     public static final ModConfigSpec.IntValue COOKIE_SPRINT_BONUS;
     public static final ModConfigSpec.IntValue COOKIE_SPRINT_LEVEL;
     public static final ModConfigSpec.IntValue COOKIE_SPRINT_SECONDS;
+    public static final ModConfigSpec.BooleanValue CRAFTING_GRID_REPAIRS;
+    public static final ModConfigSpec.BooleanValue SMITHING_UPGRADES;
+    public static final ModConfigSpec.IntValue STARTER_TORCHES;
+    public static final ModConfigSpec.IntValue STARTER_LANTERNS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EXTRA_ITEMS;
+    public static final ModConfigSpec.BooleanValue FLY_ENABLED;
+    public static final ModConfigSpec.IntValue FLY_MINUTES;
+    public static final ModConfigSpec.IntValue FLY_FADE_SECONDS;
+    public static final ModConfigSpec.DoubleValue WEAPON_DAMAGE_BONUS;
+    public static final ModConfigSpec.DoubleValue AXE_SPEED_BONUS;
 
     static {
         BUILDER.push("kit");
@@ -32,6 +42,28 @@ public final class InfinityKitConfig {
                         List.of(),
                         () -> "",
                         InfinityKitConfig::isValidItemId);
+        STARTER_TORCHES = BUILDER
+                .comment("Torches in the starter kit. Example: 16 gives 16 torches. Set 0 for none.")
+                .defineInRange("starter_torches", 16, 0, 64);
+        STARTER_LANTERNS = BUILDER
+                .comment("Lanterns in the starter kit. Example: 2 gives 2 lanterns. Set 0 for none.")
+                .defineInRange("starter_lanterns", 2, 0, 64);
+        EXTRA_ITEMS = BUILDER
+                .comment("Extra items for the starter kit, each as itemId|count.",
+                        "Leave the list empty for no extras. Missing items are skipped and logged.",
+                        "Example only, commented out so it does nothing until you copy it:",
+                        "# extra_items = [\"minecraft:bread|16\", \"minecraft:oak_log|8\"]",
+                        "To use it: delete the # at the start of that example line,",
+                        "change the items/counts to what you want, and remove the empty list below.")
+                .defineListAllowEmpty("extra_items", List.of(), () -> "", v -> v instanceof String);
+        WEAPON_DAMAGE_BONUS = BUILDER
+                .comment("Extra attack damage on Infinity Kit swords and axes.",
+                        "Example: 2.0 means +2 damage on top of vanilla. Set 0 to turn off.")
+                .defineInRange("weapon_damage_bonus", 2.0, 0.0, 20.0);
+        AXE_SPEED_BONUS = BUILDER
+                .comment("Extra attack speed on Infinity Kit axes only (slight).",
+                        "Example: 0.2 is a small speed-up. Set 0 to turn off.")
+                .defineInRange("axe_speed_bonus", 0.2, 0.0, 2.0);
         POWDERED_SNOW_BOOTS = BUILDER
                 .comment("Chainmail-or-better Infinity Kit boots walk on powdered snow, like leather boots do.",
                         "Set to false to turn this off.")
@@ -62,6 +94,31 @@ public final class InfinityKitConfig {
         COOKIE_SPRINT_BONUS = BUILDER
                 .comment("Old percent bonus, kept so old config files still load. Not used now Speed level does the job.")
                 .defineInRange("sprint_speed_bonus_percent", 20, 0, 100);
+        BUILDER.pop();
+
+        BUILDER.push("repairs");
+        CRAFTING_GRID_REPAIRS = BUILDER
+                .comment("Repair and upgrade kit gear in a crafting grid (toolbox + material).",
+                        "Set to false to turn grid repair/upgrade off.")
+                .define("crafting_grid_repairs", true);
+        SMITHING_UPGRADES = BUILDER
+                .comment("Upgrade kit gear in a smithing table (toolbox as template + 2 material).",
+                        "Set to false to turn smithing-table upgrades off.",
+                        "Turn BOTH this and crafting_grid_repairs off and only vanilla anvil repair is left.")
+                .define("smithing_upgrades", true);
+        BUILDER.pop();
+
+        BUILDER.push("commands");
+        FLY_ENABLED = BUILDER
+                .comment("Allow the /fly shortcut command. Set to false to turn /fly off for everyone.")
+                .define("fly_enabled", true);
+        FLY_MINUTES = BUILDER
+                .comment("Minutes of flight one /fly gives. Example: 20 means 20 minutes.")
+                .defineInRange("fly_minutes", 20, 1, 1440);
+        FLY_FADE_SECONDS = BUILDER
+                .comment("Seconds of Levitation when /fly runs out, for a soft landing.",
+                        "Example: 30 means 30 seconds to drift down. Set 0 for no fade (you just fall).")
+                .defineInRange("fly_fade_levitation_seconds", 30, 0, 300);
         BUILDER.pop();
 
         BUILDER.push("upgrades");

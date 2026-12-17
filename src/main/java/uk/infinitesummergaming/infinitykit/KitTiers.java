@@ -154,8 +154,12 @@ public final class KitTiers {
         return 0;
     }
 
-    /** Stamp ladder max-damage onto kit gear, keeping damage fraction. */
+    /** Stamp ladder max-damage onto kit gear, keeping damage
+     * fraction, plus weapon buff (0.3.7, Dennis): swords and axes
+     * +2 attack damage, axes slight attack-speed up. Modifier IDs
+     * are ours, so re-stamping replaces, never stacks. */
     public static void stampDurability(ItemStack stack) {
+        stampWeaponBuff(stack);
         int want = durabilityFor(stack.getItem());
         if (want <= 0 || !stack.isDamageableItem()) return;
         int oldMax = Math.max(1, stack.getMaxDamage());
@@ -165,13 +169,43 @@ public final class KitTiers {
         stack.setDamageValue((int) Math.round(frac * want));
     }
 
+    private static void stampWeaponBuff(ItemStack stack) {
+        String n = stack.getItem().toString();
+        boolean sword = n.endsWith("_sword");
+        boolean axe = n.endsWith("_axe"); // pickaxe ends _pickaxe, not _axe
+        if (!sword && !axe) return;
+        double dmg = 2.0, spd = 0.2;
+        try {
+            dmg = InfinityKitConfig.WEAPON_DAMAGE_BONUS.get();
+            spd = InfinityKitConfig.AXE_SPEED_BONUS.get();
+        } catch (RuntimeException ignored) { }
+        var mods = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,
+                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+        mods = mods.withModifierAdded(
+                net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
+                new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        Identifier.fromNamespaceAndPath(InfinityKit.MOD_ID, "kit_damage"),
+                        dmg, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
+        if (axe) {
+            mods = mods.withModifierAdded(
+                    net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED,
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                            Identifier.fromNamespaceAndPath(InfinityKit.MOD_ID, "kit_axe_speed"),
+                            spd, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                    net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
+        }
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, mods);
+    }
+
     public static ItemStack upgraded(ItemStack kit, Step step) {
-        int oldMax = Math.max(1, kit.getMaxDamage());
-        double frac = kit.isDamageableItem() ? (double) kit.getDamageValue() / oldMax : 0.0;
         ItemStack out = kit.transmuteCopy(step.to(), 1);
         stampDurability(out);
+        // 0.3.7 (Dennis): upgrading also repairs to full, every
+        // tier, final tier included. Damaged diamond -> netherite
+        // comes out at full durability.
         if (out.isDamageableItem()) {
-            out.setDamageValue((int) Math.round(frac * out.getMaxDamage()));
+            out.setDamageValue(0);
         }
         InfinityKit.markTier(out, step.tier(), step.grantsLava());
         return out;

@@ -70,7 +70,7 @@ public final class KitUpgradeRecipe extends CustomRecipe {
 
     @Override
     public boolean matches(CraftingInput in, Level level) {
-        return match(in) != null;
+        return InfinityKit.craftingGridRepairs() && match(in) != null;
     }
 
     @Override

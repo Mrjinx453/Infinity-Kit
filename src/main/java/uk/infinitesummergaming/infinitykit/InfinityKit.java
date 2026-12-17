@@ -80,6 +80,17 @@ public final class InfinityKit {
                     .copyOnDeath()
                     .build());
 
+    /** Game tick /fly runs out (0 = not temp-flying). 0.3.7. */
+    private static final Supplier<AttachmentType<Long>> FLY_UNTIL = ATTACHMENTS.register(
+            "fly_until",
+            () -> AttachmentType.<Long>builder(() -> 0L)
+                    .serialize(Codec.LONG.fieldOf("until"))
+                    .copyOnDeath()
+                    .build());
+
+    private static final java.util.Set<java.util.UUID> FLY_WARNED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
 
@@ -223,6 +234,16 @@ public final class InfinityKit {
     }
 
     public static int upgradeCostPublic() { return upgradeCost(); }
+
+    public static boolean craftingGridRepairs() {
+        try { return InfinityKitConfig.CRAFTING_GRID_REPAIRS.get(); }
+        catch (RuntimeException e) { return true; }
+    }
+
+    public static boolean smithingUpgrades() {
+        try { return InfinityKitConfig.SMITHING_UPGRADES.get(); }
+        catch (RuntimeException e) { return true; }
+    }
 
     static int upgradeCost() {
         try { return Math.max(1, InfinityKitConfig.UPGRADE_COST.get()); }
@@ -377,6 +398,59 @@ public final class InfinityKit {
                     net.minecraft.world.effect.MobEffects.SPEED,
                     seconds * 20, Math.max(0, level - 1), false, false, true));
         }
+        // /fly expiry (0.3.7): warn at 1 minute, then flight off
+        // plus Levitation fade for a soft landing.
+        long flyUntil = ((IAttachmentHolder) player).getData(FLY_UNTIL.get());
+        if (flyUntil > 0L && !player.isCreative() && !player.isSpectator()) {
+            long now = player.level().getGameTime();
+            long left = flyUntil - now;
+            if (left <= 0L) {
+                ((IAttachmentHolder) player).setData(FLY_UNTIL.get(), 0L);
+                FLY_WARNED.remove(player.getUUID());
+                player.getAbilities().mayfly = false;
+                player.getAbilities().flying = false;
+                player.onUpdateAbilities();
+                int fade = 30;
+                try { fade = InfinityKitConfig.FLY_FADE_SECONDS.get(); }
+                catch (RuntimeException ignored) { }
+                if (fade > 0) {
+                    player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.LEVITATION,
+                            fade * 20, 0, false, false, true));
+                }
+                player.sendSystemMessage(Component.translatable("infinitykit.fly.ended"));
+            } else if (left <= 20L * 60L && FLY_WARNED.add(player.getUUID())) {
+                player.sendSystemMessage(Component.translatable("infinitykit.fly.warning"));
+            }
+        }
+    }
+
+    private static int runFly(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        boolean enabled = true;
+        int minutes = 20;
+        try {
+            enabled = InfinityKitConfig.FLY_ENABLED.get();
+            minutes = InfinityKitConfig.FLY_MINUTES.get();
+        } catch (RuntimeException ignored) { }
+        if (!enabled) {
+            ctx.getSource().sendFailure(Component.translatable("infinitykit.fly.disabled"));
+            return 0;
+        }
+        if (player.isCreative() || player.isSpectator()) {
+            ctx.getSource().sendSuccess(() -> Component.translatable("infinitykit.fly.already"), false);
+            return 1;
+        }
+        long until = player.level().getGameTime() + minutes * 60L * 20L;
+        ((IAttachmentHolder) player).setData(FLY_UNTIL.get(), until);
+        FLY_WARNED.remove(player.getUUID());
+        player.getAbilities().mayfly = true;
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        int mins = minutes;
+        ctx.getSource().sendSuccess(() -> Component.translatable("infinitykit.fly.on", mins), false);
+        return 1;
     }
 
     private static int runGive(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
@@ -403,8 +477,10 @@ public final class InfinityKit {
                             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                             .executes(ctx -> runGive(ctx, EntityArgument.getPlayer(ctx, "player"), tier))));
         }
-        event.getDispatcher().register(Commands.literal("infinitykit").then(give));
+        event.getDispatcher().register(Commands.literal("infinitykit").then(give)
+                .then(Commands.literal("fly").executes(InfinityKit::runFly)));
         event.getDispatcher().register(Commands.literal("ik").then(give));
+        event.getDispatcher().register(Commands.literal("fly").executes(InfinityKit::runFly));
     }
 
     private static void giveKit(ServerPlayer player) {
@@ -449,6 +525,33 @@ public final class InfinityKit {
             give(player, makeTierItem(player, tool, tier));
         }
         give(player, makeCookie());
+
+        // 0.3.7 (Dennis): starter kit gets torches + lanterns,
+        // plain stacks (not soulbound), counts in config.
+        if ("starter".equals(tier) || "basic".equals(tier) || "chain".equals(tier)) {
+            int torches = 16, lanterns = 2;
+            try {
+                torches = InfinityKitConfig.STARTER_TORCHES.get();
+                lanterns = InfinityKitConfig.STARTER_LANTERNS.get();
+            } catch (RuntimeException ignored) { }
+            if (torches > 0) give(player, new ItemStack(Items.TORCH, torches));
+            if (lanterns > 0) give(player, new ItemStack(Items.LANTERN, lanterns));
+            // Config extra_items: "itemId|count" each, plain stacks.
+            try {
+                for (String raw : InfinityKitConfig.EXTRA_ITEMS.get()) {
+                    String[] p = raw.split("\\|");
+                    if (p.length != 2) { LOGGER.warn("Skipping bad extra_items entry: {}", raw); continue; }
+                    Identifier id = Identifier.tryParse(p[0].trim());
+                    int count;
+                    try { count = Math.max(1, Math.min(64, Integer.parseInt(p[1].trim()))); }
+                    catch (NumberFormatException e) { LOGGER.warn("Skipping extra_items entry with bad count: {}", raw); continue; }
+                    var item = id == null ? java.util.Optional.<Item>empty()
+                            : BuiltInRegistries.ITEM.getOptional(id);
+                    if (item.isEmpty()) { LOGGER.info("Skipping extra item {} because it is not present.", raw); continue; }
+                    give(player, new ItemStack(item.get(), count));
+                }
+            } catch (RuntimeException ignored) { }
+        }
 
         for (String rawId : InfinityKitConfig.OPTIONAL_ITEMS.get()) {
             Identifier id = Identifier.tryParse(rawId);
