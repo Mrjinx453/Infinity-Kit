@@ -1,0 +1,68 @@
+{
+  "_comment": "Shared recipe-viewer info data for Infinity Kit (JEI/REI plugins + EMI data pages mirror these pages; keep in sync with compat/RecipeViewerInfo.java). Standard crafting/smithing recipes (toolbox, Infinity Armour) are shown by viewers directly. Repair/upgrade are custom recipe types, so viewers get these info pages instead of a grid layout. NEI: no standalone NEI exists for 26.1.2 NeoForge; modern NEI-style addons run on JEI, so the JEI plugin is the NEI route and standard recipes show as usual. No viewer is required; install at most one of JEI/REI/EMI.",
+  "category": "infinitykit:info",
+  "title": "Infinity Kit Info",
+  "pages": [
+    {
+      "id": "toolbox",
+      "kind": "toolbox",
+      "name": "Infinity Repair Toolbox",
+      "item": "infinitykit:repair_toolbox",
+      "lines": [
+        "Infinity Repair Toolbox — repairs and upgrades soulbound Infinity Kit gear. Never used up.",
+        "Repair (any crafting grid): damaged kit item + matching material = full repair. 1 material at half durability or better; 2 when near-broken (the 2-material repair needs the toolbox in the grid; it is returned).",
+        "Repair materials: leather gear = leather, chain/iron = iron ingot, gold = gold ingot, diamond = diamond, netherite = netherite scrap, stone tools = cobblestone, shield = planks or a log.",
+        "Upgrade: kit item + 2 of the next material (config: upgrade_cost, default 2). Toolbox optional in the grid and returned; or use a smithing table: toolbox as template, kit item as base, 2 material as addition.",
+        "Armour path: leather > chainmail > iron > gold > diamond > netherite. Tool/weapon path: stone > iron (iron nuggets) > gold > diamond > netherite.",
+        "Only soulbound kit gear can be repaired/upgraded this way. These are custom recipes, so viewers show this info page instead of a grid layout; the toolbox crafting recipe itself is a normal shaped recipe."
+      ]
+    },
+    {
+      "id": "cookie",
+      "kind": "cookie",
+      "name": "Infinite Cookie",
+      "item": "infinitykit:infinite_cookie",
+      "lines": [
+        "Infinite Cookie — given once with your Infinity Kit. It is never quite finished and is never consumed.",
+        "Holds 8 bites by default (config: cookie uses). One bite comes back every 30 seconds by default (config: recharge_seconds).",
+        "At 0 uses it looks cracked and cannot be eaten until a bite refills. The bar under it shows uses left.",
+        "No crafting recipe: it arrives with the kit (existing kit owners get it on next login)."
+      ]
+    },
+    {
+      "id": "gold_lava",
+      "kind": "gold_lava",
+      "name": "Gold Set: Lava & Fire Immunity",
+      "item": "minecraft:golden_chestplate",
+      "lines": [
+        "Pass a full soulbound armour set through gold (upgrade every piece iron > gold with the toolbox) and lava and fire cannot hurt you or wear the set.",
+        "All four worn pieces must have passed through gold. The unlock is kept after upgrading past gold to diamond and netherite.",
+        "Gold still repairs with gold ingots, not lava. Server config can turn this off (gold_lava_immunity, default on)."
+      ]
+    },
+    {
+      "id": "infinity_armour_3d",
+      "kind": "armour_3d",
+      "name": "Infinity Armour & 3D Sets",
+      "item": "minecraft:chainmail_helmet",
+      "lines": [
+        "Your Infinity Kit armour (leather, chainmail, iron, gold, diamond, netherite tiers) renders as true 3D armour — no duplicate armour items, the kit gear itself is the set.",
+        "Built-in Void Model Features definitions cover leather, chainmail, iron, copper, gold, diamond and netherite armour.",
+        "Only armour a pack/engine definition claims renders 3D; everything else stays vanilla. No EMF/ETF needed."
+      ]
+    },
+    {
+      "id": "engine_pack_format",
+      "kind": "engine",
+      "name": "Void Model Features Pack Format",
+      "item": "minecraft:chainmail_helmet",
+      "lines": [
+        "Void Model Features (built into Infinity Kit) lets resource packs define true 3D armour and held items. No EMF/ETF needed.",
+        "Armour: assets/<namespace>/voidmodel/armour/<name>.json — {\"format\":1, \"items\":{\"helmet\":\"<item id>\",\"chestplate\":...,\"leggings\":...,\"boots\":...}, \"texture\":\"<ns>:textures/...\", \"emissive_texture\":..., \"boxes\":[...]}.",
+        "Held item (CIT-style): assets/<namespace>/voidmodel/item/<name>.json — {\"format\":1, \"item\":\"<item id>\", \"match\":{\"name_contains\":\"...\"}, \"texture\":..., \"boxes\":[...]}.",
+        "Each box: {\"slot\":\"helmet|chestplate|leggings|boots\", \"part\":\"head|body|right_arm|left_arm|right_leg|left_leg\", \"from\":[x,y,z], \"to\":[x,y,z], \"color\":\"#RRGGBB\"} in model pixels, part-local (front = -Z, y down). Optional: uv, rotation, emissive, animation (bob/sway/spin), texture_variants, texture_frames + frame_time_ticks, emissive_blink, priority.",
+        "Put the files in a resource pack and enable it; F3+T reloads definitions. If two packs define the same file, the higher-priority pack wins."
+      ]
+    }
+  ]
+}

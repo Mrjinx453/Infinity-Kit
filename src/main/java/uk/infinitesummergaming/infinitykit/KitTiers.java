@@ -60,7 +60,25 @@ public final class KitTiers {
             s(Items.DIAMOND_SWORD, Items.NETHERITE_INGOT, Items.NETHERITE_SWORD, "netherite"),
             s(Items.DIAMOND_AXE, Items.NETHERITE_INGOT, Items.NETHERITE_AXE, "netherite"),
             s(Items.DIAMOND_SHOVEL, Items.NETHERITE_INGOT, Items.NETHERITE_SHOVEL, "netherite"),
-            s(Items.DIAMOND_PICKAXE, Items.NETHERITE_INGOT, Items.NETHERITE_PICKAXE, "netherite"));
+            s(Items.DIAMOND_PICKAXE, Items.NETHERITE_INGOT, Items.NETHERITE_PICKAXE, "netherite"),
+            s(InfinityKit.INFINPAIN[0].get(), Items.IRON_INGOT, InfinityKit.INFINRON[0].get(), "iron"),
+            s(InfinityKit.INFINPAIN[1].get(), Items.IRON_INGOT, InfinityKit.INFINRON[1].get(), "iron"),
+            s(InfinityKit.INFINPAIN[2].get(), Items.IRON_INGOT, InfinityKit.INFINRON[2].get(), "iron"),
+            s(InfinityKit.INFINPAIN[3].get(), Items.IRON_INGOT, InfinityKit.INFINRON[3].get(), "iron"),
+            s(InfinityKit.INFINRON[0].get(), Items.GOLD_INGOT, InfinityKit.INFIN_GOLD[0].get(), "gold"),
+            s(InfinityKit.INFINRON[1].get(), Items.GOLD_INGOT, InfinityKit.INFIN_GOLD[1].get(), "gold"),
+            s(InfinityKit.INFINRON[2].get(), Items.GOLD_INGOT, InfinityKit.INFIN_GOLD[2].get(), "gold"),
+            s(InfinityKit.INFINRON[3].get(), Items.GOLD_INGOT, InfinityKit.INFIN_GOLD[3].get(), "gold"),
+            s(InfinityKit.INFIN_GOLD[0].get(), Items.DIAMOND, InfinityKit.INFINDIA[0].get(), "diamond"),
+            s(InfinityKit.INFIN_GOLD[1].get(), Items.DIAMOND, InfinityKit.INFINDIA[1].get(), "diamond"),
+            s(InfinityKit.INFIN_GOLD[2].get(), Items.DIAMOND, InfinityKit.INFINDIA[2].get(), "diamond"),
+            s(InfinityKit.INFIN_GOLD[3].get(), Items.DIAMOND, InfinityKit.INFINDIA[3].get(), "diamond"),
+            s(InfinityKit.INFINDIA[0].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE[0].get(), "netherite"),
+            s(InfinityKit.INFINDIA[1].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE[1].get(), "netherite"),
+            s(InfinityKit.INFINDIA[2].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE[2].get(), "netherite"),
+            s(InfinityKit.INFINDIA[3].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE[3].get(), "netherite"),
+            s(Items.SHIELD, Items.GOLD_INGOT, InfinityKit.INFINITY_SHIELD.get(), "gold"),
+            s(InfinityKit.INFINITY_SHIELD.get(), Items.DIAMOND, InfinityKit.INFINDIA_SHIELD.get(), "diamond"));
 
     public static Step stepFor(ItemStack stack) {
         for (Step step : STEPS) {
@@ -87,6 +105,13 @@ public final class KitTiers {
     /** Matching repair material for a kit item, or null. Shield: planks/logs. */
     public static boolean isRepairMaterial(ItemStack kit, ItemStack mat) {
         Item i = kit.getItem();
+        String n=i.toString();
+        if (n.contains("infindia_shield")) return mat.is(Items.DIAMOND);
+        if (n.contains("infinity_shield")) return mat.is(Items.GOLD_INGOT) || mat.is(ItemTags.PLANKS) || mat.is(ItemTags.LOGS);
+        if (n.contains("infinrite")) return mat.is(Items.NETHERITE_INGOT);
+        if (n.contains("infindia")) return mat.is(Items.DIAMOND);
+        if (n.contains("infin_gold")) return mat.is(Items.GOLD_INGOT);
+        if (n.contains("infinron") || n.contains("infinpain")) return mat.is(Items.IRON_INGOT);
         if (i == Items.SHIELD) return mat.is(ItemTags.PLANKS) || mat.is(ItemTags.LOGS);
         // 0.3.4: netherite repairs with a netherite INGOT (Dennis
         // tested ingot, map wanted scrap, repair never matched).
@@ -128,7 +153,7 @@ public final class KitTiers {
 
     /** True if this item has a known repair material (shield included). */
     public static boolean hasRepairMaterial(ItemStack stack) {
-        return stack.is(Items.SHIELD) || REPAIR.containsKey(stack.getItem());
+        return stack.is(Items.SHIELD) || stack.getItem().toString().contains("infinitykit:") || REPAIR.containsKey(stack.getItem());
     }
 
     /** 1 material from half durability or better, 2 from near-broken. */
@@ -143,7 +168,13 @@ public final class KitTiers {
      * the ladder; shield sits at iron-plus. */
     public static int durabilityFor(Item item) {
         String n = item.toString();
-        if (item == Items.SHIELD) return 1500;
+        if (n.contains("infindia_shield")) return 2500;
+        if (n.contains("infinity_shield") || item == Items.SHIELD) return 1500;
+        if (n.contains("infinrite")) return 4000;
+        if (n.contains("infindia")) return 2500;
+        if (n.contains("infin_gold")) return 1800;
+        if (n.contains("infinron")) return 1200;
+        if (n.contains("infinpain")) return 700;
         if (n.contains("netherite")) return 4000;
         if (n.contains("diamond")) return 2500;
         if (n.contains("golden")) return 1800;

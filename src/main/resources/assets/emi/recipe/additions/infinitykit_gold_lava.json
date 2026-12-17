@@ -1,0 +1,7 @@
+{
+  "type": "emi:info",
+  "stacks": [
+    "item:minecraft:golden_chestplate"
+  ],
+  "text": "emi.info.infinitykit.gold_lava"
+}

@@ -1,0 +1,7 @@
+{
+  "type": "emi:info",
+  "stacks": [
+    "item:infinitykit:repair_toolbox"
+  ],
+  "text": "emi.info.infinitykit.toolbox"
+}

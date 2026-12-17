@@ -54,3 +54,9 @@ jar {
         ])
     }
 }
+
+// Optional recipe viewers: compileOnly, never required at runtime.
+dependencies {
+    compileOnly fileTree(dir: System.getProperty('user.home') + '/.local/neoforge-deps/jei', include: '*.jar')
+    compileOnly fileTree(dir: System.getProperty('user.home') + '/.local/neoforge-deps/rei', include: '*.jar')
+}

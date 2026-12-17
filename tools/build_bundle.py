@@ -2,14 +2,14 @@
 import json,os,shutil,subprocess,sys,tomllib,zipfile,hashlib
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); HOME=os.path.expanduser("~")
 JDK=os.path.join(HOME,".local/tools/jdk25"); DEPS=os.path.join(HOME,".local/neoforge-deps-26.1.2")
-OUT=os.path.join(HOME,"workspace/your_files"); BUILD="/tmp/ik-build"; VER="0.3.1"
+OUT=os.path.join(HOME,"workspace/your_files"); BUILD="/tmp/ik-build"; VER="0.4.0"
 def run(c):
  r=subprocess.run(c,capture_output=True,text=True)
  if r.returncode: print(r.stdout);print(r.stderr,file=sys.stderr);raise SystemExit(1)
  return r.stdout
 shutil.rmtree(BUILD,ignore_errors=True); classes=os.path.join(BUILD,"classes"); os.makedirs(classes)
 srcs=[os.path.join(dp,f) for dp,_,fs in os.walk(os.path.join(ROOT,"src/main/java")) for f in sorted(fs) if f.endswith(".java")]
-cp=os.pathsep.join([os.path.join(DEPS,"client-26.1.2.jar"),os.path.join(DEPS,"neoforge-universal.jar"),os.path.join(DEPS,"mc-libs","*"),os.path.join(DEPS,"nf-libs","*"),os.path.join(HOME,".local/deps","*")])
+cp=os.pathsep.join([os.path.join(DEPS,"client-26.1.2.jar"),os.path.join(DEPS,"neoforge-universal.jar"),os.path.join(DEPS,"mc-libs","*"),os.path.join(DEPS,"nf-libs","*"),os.path.join(HOME,".local/deps","*"),os.path.join(HOME,".local/neoforge-deps/jei","*"),os.path.join(HOME,".local/neoforge-deps/rei","*")])
 run([os.path.join(JDK,"bin/javac"),"-cp",cp,"-d",classes]+srcs)
 # logic checks on tier table via source audit
 tiers=open(os.path.join(ROOT,"src/main/java/uk/infinitesummergaming/infinitykit/KitTiers.java")).read()
@@ -35,7 +35,7 @@ with zipfile.ZipFile(jar,"w",zipfile.ZIP_DEFLATED) as z:
  for dp,_,fs in os.walk(res):
   for f in fs: z.write(os.path.join(dp,f),os.path.relpath(os.path.join(dp,f),res))
 bundle=os.path.join(OUT,f"infinity-kit-{VER}.zip")
-extras=[jar]  # tiny hotfix: skip guide/preview
+extras=[jar,os.path.join(OUT,"infinity-kit-0.4.0-quickstart.png"),os.path.join(OUT,"infinity-kit-0.4.0-preview.png")]
 with zipfile.ZipFile(bundle,"w",zipfile.ZIP_DEFLATED) as z:
  for e in extras: z.write(e,os.path.basename(e))
  for dp,_,fs in os.walk(ROOT):

@@ -1,3 +1,52 @@
+## 0.4.6c-beta — INF-007 armour stand invisible body fix (17 December 2026)
+
+- INF-007: armour stand body was invisible wearing claimed armour (own Infinpain>Infinrite and vanilla tiers) — 3D armour/toolbox floated with no stand under it. Root cause: the stand's body model (ArmorStandModel) extends the armour-layer model (ArmorStandArmorModel), so VMF's hide-flat-armour mixin also set skipDraw on the stand's own head/body/arms/legs.
+- Fix: VMF hides flat armour only, never the stand. applyVanillaVisibility now exempts ArmorStandModel (all parts forced draw) before any hiding; the separate armour-layer model still hides flat pieces under the 3D set, and player/mob skin-hiding is unchanged.
+- Audit: build now fails if the ArmorStandModel exemption is missing or moved after the skipDraw hiding.
+- Leather + copper Infinity armour purged (DJ): infinity_leather/infinity_royal VMF definitions deleted, leather and copper armour render vanilla again on player and stands. Shared panel textures stay (other sets use them); copper Infinity Blade unchanged.
+- Everything else from 0.4.6b-beta unchanged (INF-006 recipe fix, quality defaults LOW, INF-005 shield fix, Infinity Blade High=3D/Low=2D, own armour, fly status, no-burn gold+).
+- No GitHub push (Dennis hold). Compile/JSON/jar audit; client untested by Muse — DJ/Dennis confirm stand body visible with own + vanilla-tier armour, flat armour still hidden under 3D set. Play-test ticks not ticked by Muse. Next bug ID INF-008.
+
+## 0.4.6b-beta — INF-006 toolbox recipe parse fix (17 December 2026)
+
+- INF-006: server logged "Couldn't parse data file 'infinitykit:repair_toolbox'" — key P used old {"tag":"minecraft:planks"} ingredient object, which MC 26.1.2 no longer accepts, so the toolbox recipe failed to load (not craftable / missing in JEI).
+- Fix: MC 26.1.2 string ingredient format — "#minecraft:planks", "minecraft:iron_ingot", "minecraft:stick", "#minecraft:wool". Pattern/result unchanged: 6 planks sides, centre stick/iron/any wool.
+- Audit: every recipe ingredient checked (toolbox, Infinpain armour x4, Infinity Shield, custom kit repair/upgrade/smithing) — toolbox was the only old-format ingredient; build now fails if an ingredient is not a string/array-of-strings or a "#tag"/item string is malformed.
+- Model quality now defaults to LOW (2D texture blade) on first install / new config, so weaker computers start fast; an existing saved High/Low choice in infinitykit-models-client.toml is respected and never overwritten. Toggle any time in Controls > Infinity Kit > Toggle model quality.
+- Everything else from 0.4.6a-beta unchanged (INF-005 shield fix, Infinity Blade High=3D/Low=2D quality, own armour, fly status, no-burn gold+).
+- No GitHub push (Dennis hold). Compile/JSON/recipe-format/jar audit; client/server untested by Muse — DJ/Dennis confirm no recipe parse error, toolbox crafts and shows in JEI. Play-test ticks not ticked by Muse.
+
+## 0.4.6a-beta — INF-005 shield registration crash fix (17 December 2026)
+
+- INF-005: server crashed on load in 0.4.6-beta, "Components not bound yet" at InfinityKit.shieldProps during RegisterEvent. Root cause: shield registration built a vanilla shield ItemStack (Items.SHIELD.getDefaultInstance()) to copy its BLOCKS_ATTACKS/EQUIPPABLE components, but item components are not bound yet while RegisterEvent runs.
+- Fix: shields now register exactly like vanilla — equippableUnswappable(OFFHAND) for EQUIPPABLE, and BLOCKS_ATTACKS as a delayed component built with the registry lookup (exact vanilla shield values: 0.25s block delay, 90-degree full block, item-damage threshold 3/base 1/factor 1, bypassed-by-shield damage tag, shield block/break sounds), plus BREAK_SOUND. Infinity Shield 1500 / Infindia Shield 2500 durability unchanged. No ItemStack is created during registration anywhere.
+- Audit: every registerItem path checked (toolbox, cookie, 20 armour pieces via humanoidArmor, both shields) — shieldProps was the only getDefaultInstance/ItemStack-during-register; build now fails if getDefaultInstance reappears in mod sources.
+- Everything else from 0.4.6-beta unchanged (Infinity Blade High=3D/Low=2D quality, own armour, fly status, no-burn gold+).
+- No GitHub push (Dennis hold). Compile/JSON/jar audit + headless attempt; client/server start untested by Muse — DJ/Dennis confirm server starts and shield blocks. Play-test ticks not ticked by Muse.
+
+## 0.4.6-beta — Infinity Blade swords + High/Low quality (17 December 2026)
+
+- Merged Infinity Sword Test into Infinity Kit (one jar; purge the separate infinity-sword-test jar). Vanilla swords stone/copper/iron/gold/diamond/netherite now render as the Infinity Blade: burgundy curved blade, gold infinity guard, purple gem, tier edge colour. Same vanilla sword items, so soulbound/toolbox repair/upgrades are unaffected; no duplicate sword item.
+- Quality tick: HIGH = 3D Infinity Blade model, LOW = 2D texture blade (faster for weaker computers). Toggle live with the keybind Controls > Infinity Kit > Toggle model quality (unbound by default), or edit [quality] in config/infinitykit-models-client.toml. Setting is saved and remembered after restart.
+- Client-side only: quality changes your screen only. On a server, friends keep their own High/Low setting; the server is unaffected.
+- Sword tooltips show current quality. Everything from 0.4.5-beta (own Infinpain>Infinrite armour, shields, fly status, no-burn gold+) unchanged.
+- No GitHub push (Dennis hold). Client untested by Muse; compile/JSON/jar audit only. DJ/Dennis confirm exact spots; play-test ticks not ticked by Muse.
+
+## 0.4.5-beta — Dennis PDF fix/add list (17 December 2026)
+
+Patch notes vs v0.4.4-beta:
+- ALREADY PRESENT in v0.4.4-beta: gold+ lava/fire damage cancelled + fire ticks cleared on damage/tick (visual still reported, see FIX-1); /fly timed flight + Slow Falling/Levitation config fade; cookie/toolbox PNGs in local jar + bundle source; armour-stand 3D layer (INF-003); vanilla-tier upgrades/repair/toolbox/soulbound/cookie/starter extras; VMF 3D definitions for vanilla tiers + Crown special.
+- MISSING in v0.4.4-beta, added here: reliable no-burn visual (FIX-1), fade message matching config (FIX-2), /fly on/off/status + timer (FIX-3), own InfinityKit armour tiers + shield (ADD-1/2), PNG textures guaranteed in source zip (FIX-4 route, no GitHub push — on hold).
+- DEFERRED (ADD-3, keep version small/testable): paxel + tiered bows. Not silently dropped; next version candidate.
+- FIX-5 / INF-004: CANCELLED, texture-pack root cause. Own armour VMF definitions added for stands; verify without pack. Do not reintroduce pack.
+- FIX-1: full InfinGold/Infindia/Infinrite (and gold-passed vanilla) set clears fire visual+ticks every tick, cumulative diamond/netherite.
+- FIX-2: fly on/ended messages name configured fade (Slow Falling default / Levitation).
+- FIX-3: /fly toggle, /fly on, /fly off (fade), /fly status, actionbar timer each second.
+- ADD-1: own armour Infinpain(chain starter, no leather start) > Infinron > InfinGold > Infindia > Infinrite, JEI search "inf", buffed defence, durability 700/1200/1800/2500/4000, cumulative abilities/enchants via toolbox upgrades, maroon/purple/gold halo/infinity VMF look. Leather>chain tooltip: vanilla only.
+- ADD-2: Infinity Shield 1500 > Infindia Shield 2500 (toolbox + diamond), JEI/repair.
+- FIX-4: source zip includes all PNG textures binary-intact; repo/Actions route is Dennis merge after hold lifts, no push from DJ side.
+- Client untested. Compile/JSON/jar audit only. Dennis/DJ confirm exact spots; play-test ticks not ticked by Muse.
+
 ## 0.3.7a — toolbox grid hotfix, basic kit, fly fade (17 December 2026)
 
 - Crafting-grid upgrade/repair no longer consumes the toolbox. Root cause: with exactly enough material, the crafted-event shrink made the recipe stop matching, vanilla returned the input stacks as remainders and shrank the toolbox away. Now the toolbox is restored after the take if its slot is empty (same shape as the smithing fix), shift-click safe, no dupe.

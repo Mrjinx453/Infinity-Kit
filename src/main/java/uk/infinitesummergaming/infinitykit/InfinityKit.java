@@ -23,8 +23,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -141,6 +149,72 @@ public final class InfinityKit {
             ITEMS.registerItem("infinite_cookie", InfiniteCookieItem::new,
                     properties -> properties.stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).alwaysEdible().build()));
 
+    // ADD-1/2 (0.4.5-beta): own InfinityKit armour + shields.
+    public static final TagKey<Item> REPAIRS_INFINITY = TagKey.create(Registries.ITEM,
+            Identifier.fromNamespaceAndPath(MOD_ID, "repairs_infinity"));
+    private static ArmorMaterial gearMaterial(int factor, int h,int c,int l,int b, float tough, float kb) {
+        var asset = net.minecraft.resources.ResourceKey.create(EquipmentAssets.ROOT_ID,
+                Identifier.fromNamespaceAndPath(MOD_ID, "infinity"));
+        return new ArmorMaterial(factor, java.util.Map.of(ArmorType.HELMET,h,ArmorType.CHESTPLATE,c,
+                ArmorType.LEGGINGS,l,ArmorType.BOOTS,b), 15, SoundEvents.ARMOR_EQUIP_NETHERITE,
+                tough, kb, REPAIRS_INFINITY, asset);
+    }
+    private static net.neoforged.neoforge.registries.DeferredItem<GearItem> armourPiece(
+            String id, ArmorMaterial m, ArmorType t) {
+        return ITEMS.registerItem(id, GearItem::new,
+                props -> props.humanoidArmor(m,t).rarity(Rarity.EPIC));
+    }
+    private static final ArmorMaterial M_CHAIN=gearMaterial(15,2,5,4,2,0,0);
+    private static final ArmorMaterial M_IRON=gearMaterial(25,2,6,5,2,0,0);
+    private static final ArmorMaterial M_GOLD=gearMaterial(25,3,7,5,3,1,0);
+    private static final ArmorMaterial M_DIA=gearMaterial(40,4,9,7,4,2,0);
+    private static final ArmorMaterial M_NETH=gearMaterial(45,5,10,8,5,3,0.1F);
+    public static final net.neoforged.neoforge.registries.DeferredItem<GearItem>[] INFINPAIN=new net.neoforged.neoforge.registries.DeferredItem[]{
+        armourPiece("infinpain_helmet",M_CHAIN,ArmorType.HELMET),armourPiece("infinpain_chestplate",M_CHAIN,ArmorType.CHESTPLATE),
+        armourPiece("infinpain_leggings",M_CHAIN,ArmorType.LEGGINGS),armourPiece("infinpain_boots",M_CHAIN,ArmorType.BOOTS)};
+    public static final net.neoforged.neoforge.registries.DeferredItem<GearItem>[] INFINRON=new net.neoforged.neoforge.registries.DeferredItem[]{
+        armourPiece("infinron_helmet",M_IRON,ArmorType.HELMET),armourPiece("infinron_chestplate",M_IRON,ArmorType.CHESTPLATE),
+        armourPiece("infinron_leggings",M_IRON,ArmorType.LEGGINGS),armourPiece("infinron_boots",M_IRON,ArmorType.BOOTS)};
+    public static final net.neoforged.neoforge.registries.DeferredItem<GearItem>[] INFIN_GOLD=new net.neoforged.neoforge.registries.DeferredItem[]{
+        armourPiece("infin_gold_helmet",M_GOLD,ArmorType.HELMET),armourPiece("infin_gold_chestplate",M_GOLD,ArmorType.CHESTPLATE),
+        armourPiece("infin_gold_leggings",M_GOLD,ArmorType.LEGGINGS),armourPiece("infin_gold_boots",M_GOLD,ArmorType.BOOTS)};
+    public static final net.neoforged.neoforge.registries.DeferredItem<GearItem>[] INFINDIA=new net.neoforged.neoforge.registries.DeferredItem[]{
+        armourPiece("infindia_helmet",M_DIA,ArmorType.HELMET),armourPiece("infindia_chestplate",M_DIA,ArmorType.CHESTPLATE),
+        armourPiece("infindia_leggings",M_DIA,ArmorType.LEGGINGS),armourPiece("infindia_boots",M_DIA,ArmorType.BOOTS)};
+    public static final net.neoforged.neoforge.registries.DeferredItem<GearItem>[] INFINRITE=new net.neoforged.neoforge.registries.DeferredItem[]{
+        armourPiece("infinrite_helmet",M_NETH,ArmorType.HELMET),armourPiece("infinrite_chestplate",M_NETH,ArmorType.CHESTPLATE),
+        armourPiece("infinrite_leggings",M_NETH,ArmorType.LEGGINGS),armourPiece("infinrite_boots",M_NETH,ArmorType.BOOTS)};
+    // INF-005: never build an ItemStack during RegisterEvent — vanilla
+    // components are not bound yet ("Components not bound yet" crash).
+    // Mirror vanilla shield registration instead: equippableUnswappable
+    // sets EQUIPPABLE, and BLOCKS_ATTACKS is a delayed component built
+    // with the HolderLookup once registries/tags exist (exact vanilla
+    // shield values: 0.25s delay, 90-degree full block, item damage
+    // threshold 3 / base 1 / factor 1, bypassed-by-shield tag).
+    private static Item.Properties shieldProps(Item.Properties props, int durability) {
+        return props.stacksTo(1).durability(durability).rarity(Rarity.EPIC)
+            .equippableUnswappable(EquipmentSlot.OFFHAND)
+            .delayedComponent(DataComponents.BLOCKS_ATTACKS, lookup -> new BlocksAttacks(
+                    0.25F, 1.0F,
+                    java.util.List.of(new BlocksAttacks.DamageReduction(
+                            90.0F, java.util.Optional.empty(), 0.0F, 1.0F)),
+                    new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
+                    java.util.Optional.of(lookup.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
+                    java.util.Optional.of(SoundEvents.SHIELD_BLOCK),
+                    java.util.Optional.of(SoundEvents.SHIELD_BREAK)))
+            .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK);
+    }
+    public static final net.neoforged.neoforge.registries.DeferredItem<GearItem> INFINITY_SHIELD =
+        ITEMS.registerItem("infinity_shield", GearItem::new, props -> shieldProps(props,1500));
+    public static final net.neoforged.neoforge.registries.DeferredItem<GearItem> INFINDIA_SHIELD =
+        ITEMS.registerItem("infindia_shield", GearItem::new, props -> shieldProps(props,2500));
+    public static java.util.List<Item> ownGear() {
+        java.util.List<Item> out=new ArrayList<>();
+        for (var a : java.util.List.of(INFINPAIN,INFINRON,INFIN_GOLD,INFINDIA,INFINRITE))
+            for (var d : a) out.add(d.get());
+        out.add(INFINITY_SHIELD.get()); out.add(INFINDIA_SHIELD.get()); return out;
+    }
+
     public InfinityKit(IEventBus modEventBus, ModContainer modContainer) {
         ATTACHMENTS.register(modEventBus);
         DATA_COMPONENTS.register(modEventBus);
@@ -167,6 +241,9 @@ public final class InfinityKit {
         }
         if (event.getTabKey().identifier().getPath().equals("tools_and_utilities")) {
             event.accept(REPAIR_TOOLBOX.get());
+        }
+        if (event.getTabKey().identifier().getPath().equals("combat")) {
+            for (Item item : ownGear()) event.accept(item);
         }
     }
 
@@ -263,11 +340,12 @@ public final class InfinityKit {
     }
 
     static boolean lavaUnlocked(ItemStack stack) {
-        return Boolean.TRUE.equals(stack.get(LAVA_UNLOCKED.get()))
+        String n = stack.getItem().toString();
+        if (n.contains("infin_gold") || n.contains("infindia") || n.contains("infinrite")) return true;
+        return Boolean.TRUE.equals(stack.getOrDefault(LAVA_UNLOCKED.get(), false))
                 || "gold".equals(stack.get(KIT_TIER.get()))
                 || "diamond".equals(stack.get(KIT_TIER.get()))
-                || "netherite".equals(stack.get(KIT_TIER.get()))
-                || isGoldOrBetterArmour(stack);
+                || "netherite".equals(stack.get(KIT_TIER.get()));
     }
 
     /** Golden, diamond or netherite armour piece (any slot). */
@@ -367,8 +445,9 @@ public final class InfinityKit {
         try {
             if (!InfinityKitConfig.POWDERED_SNOW_BOOTS.get()) return false;
         } catch (RuntimeException ignored) { }
-        if (!isSoulbound(stack)) return false;
         Item i = stack.getItem();
+        if (!isSoulbound(stack) && !i.toString().contains("infinitykit:")) return false;
+        if (i.toString().contains("infinitykit:")) return true;
         return i == Items.CHAINMAIL_BOOTS || i == Items.IRON_BOOTS
                 || i == Items.GOLDEN_BOOTS || i == Items.DIAMOND_BOOTS
                 || i == Items.NETHERITE_BOOTS;
@@ -376,7 +455,7 @@ public final class InfinityKit {
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (fullLavaSet(player) && player.getRemainingFireTicks() > 0) {
+        if (fullLavaSet(player)) { // FIX-1: clear every tick, visual+ticks
             // No burning visual while lava-immune (0.3.3).
             player.clearFire();
             player.setRemainingFireTicks(-20);
@@ -425,16 +504,41 @@ public final class InfinityKit {
                     player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                             effect, fade * 20, 0, false, false, true));
                 }
-                player.sendSystemMessage(Component.translatable("infinitykit.fly.ended"));
-            } else if (left <= 20L * 60L && FLY_WARNED.add(player.getUUID())) {
+                player.sendSystemMessage(Component.translatable("infinitykit.fly.ended", fadeName()));
+            } else {
+                if (left % 20L == 0L) player.sendSystemMessage(Component.translatable(
+                    "infinitykit.fly.status", left/1200L, (left/20L)%60L), true);
+                if (left <= 20L * 60L && FLY_WARNED.add(player.getUUID())) {
                 player.sendSystemMessage(Component.translatable("infinitykit.fly.warning"));
+                }
             }
         }
     }
 
-    private static int runFly(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx)
+    private static String fadeName(){ try{return "levitation".equalsIgnoreCase(InfinityKitConfig.FLY_FADE_EFFECT.get())?"Levitation":"Slow Falling";}catch(RuntimeException e){return "Slow Falling";} }
+    private static int runFlyMode(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx, String mode)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
+        long activeUntil = ((IAttachmentHolder) player).getData(FLY_UNTIL.get());
+        boolean active = activeUntil > player.level().getGameTime();
+        if ("status".equals(mode)) {
+            if (active) { long left=activeUntil-player.level().getGameTime();
+                ctx.getSource().sendSuccess(() -> Component.translatable("infinitykit.fly.status", left/1200L,(left/20L)%60L), false);
+            } else ctx.getSource().sendSuccess(() -> Component.translatable("infinitykit.fly.off_status"), false);
+            return 1;
+        }
+        if ("off".equals(mode) || ("toggle".equals(mode) && active)) {
+            ((IAttachmentHolder) player).setData(FLY_UNTIL.get(), 0L); FLY_WARNED.remove(player.getUUID());
+            if (!player.isCreative() && !player.isSpectator()) {
+                player.getAbilities().mayfly=false; player.getAbilities().flying=false; player.onUpdateAbilities();
+                int fade=30; try{fade=InfinityKitConfig.FLY_FADE_SECONDS.get();}catch(RuntimeException ignored){}
+                if (fade>0) player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    "Levitation".equals(fadeName())?net.minecraft.world.effect.MobEffects.LEVITATION:net.minecraft.world.effect.MobEffects.SLOW_FALLING,
+                    fade*20,0,false,false,true));
+            }
+            ctx.getSource().sendSuccess(() -> Component.translatable("infinitykit.fly.ended", fadeName()), false);
+            return 1;
+        }
         boolean enabled = true;
         int minutes = 20;
         try {
@@ -456,7 +560,7 @@ public final class InfinityKit {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         int mins = minutes;
-        ctx.getSource().sendSuccess(() -> Component.translatable("infinitykit.fly.on", mins), false);
+        ctx.getSource().sendSuccess(() -> Component.translatable("infinitykit.fly.on", mins, fadeName()), false);
         return 1;
     }
 
@@ -485,9 +589,15 @@ public final class InfinityKit {
                             .executes(ctx -> runGive(ctx, EntityArgument.getPlayer(ctx, "player"), tier))));
         }
         event.getDispatcher().register(Commands.literal("infinitykit").then(give)
-                .then(Commands.literal("fly").executes(InfinityKit::runFly)));
+                .then(Commands.literal("fly").executes(ctx -> runFlyMode(ctx,"toggle"))
+                .then(Commands.literal("on").executes(ctx -> runFlyMode(ctx,"on")))
+                .then(Commands.literal("off").executes(ctx -> runFlyMode(ctx,"off")))
+                .then(Commands.literal("status").executes(ctx -> runFlyMode(ctx,"status")))));
         event.getDispatcher().register(Commands.literal("ik").then(give));
-        event.getDispatcher().register(Commands.literal("fly").executes(InfinityKit::runFly));
+        event.getDispatcher().register(Commands.literal("fly").executes(ctx -> runFlyMode(ctx,"toggle"))
+                .then(Commands.literal("on").executes(ctx -> runFlyMode(ctx,"on")))
+                .then(Commands.literal("off").executes(ctx -> runFlyMode(ctx,"off")))
+                .then(Commands.literal("status").executes(ctx -> runFlyMode(ctx,"status"))));
     }
 
     private static void giveKit(ServerPlayer player) {
@@ -517,23 +627,23 @@ public final class InfinityKit {
         Item[] tools;
         switch (tier) {
             case "iron" -> {
-                armour = new Item[]{Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS};
+                armour = java.util.Arrays.stream(INFINRON).map(d->(Item)d.get()).toArray(Item[]::new);
                 tools = new Item[]{Items.IRON_SWORD, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_PICKAXE};
             }
             case "gold" -> {
-                armour = new Item[]{Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS};
+                armour = java.util.Arrays.stream(INFIN_GOLD).map(d->(Item)d.get()).toArray(Item[]::new);
                 tools = new Item[]{Items.GOLDEN_SWORD, Items.GOLDEN_AXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_PICKAXE};
             }
             case "diamond" -> {
-                armour = new Item[]{Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS};
+                armour = java.util.Arrays.stream(INFINDIA).map(d->(Item)d.get()).toArray(Item[]::new);
                 tools = new Item[]{Items.DIAMOND_SWORD, Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_PICKAXE};
             }
             case "netherite" -> {
-                armour = new Item[]{Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS};
+                armour = java.util.Arrays.stream(INFINRITE).map(d->(Item)d.get()).toArray(Item[]::new);
                 tools = new Item[]{Items.NETHERITE_SWORD, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_PICKAXE};
             }
             default -> {
-                armour = new Item[]{Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS};
+                armour = java.util.Arrays.stream(INFINPAIN).map(d->(Item)d.get()).toArray(Item[]::new);
                 tools = new Item[]{Items.IRON_SWORD, Items.STONE_AXE, Items.STONE_SHOVEL, Items.STONE_PICKAXE};
             }
         }
@@ -541,7 +651,7 @@ public final class InfinityKit {
         for (int i = 0; i < slots.length; i++) {
             equipOrGive(player, slots[i], makeTierItem(player, armour[i], tier));
         }
-        equipOrGive(player, EquipmentSlot.OFFHAND, makeKitItem(player, Items.SHIELD));
+        equipOrGive(player, EquipmentSlot.OFFHAND, makeKitItem(player, "diamond".equals(tier)||"netherite".equals(tier)?INFINDIA_SHIELD.get():INFINITY_SHIELD.get()));
         for (Item tool : tools) {
             give(player, makeTierItem(player, tool, tier));
         }
@@ -710,7 +820,7 @@ public final class InfinityKit {
     }
 
     private static void restore(ServerPlayer player, ItemStack stack) {
-        if (stack.is(Items.SHIELD)) {
+        if (stack.is(Items.SHIELD) || stack.is(INFINITY_SHIELD.get()) || stack.is(INFINDIA_SHIELD.get())) {
             equipOrGive(player, EquipmentSlot.OFFHAND, stack);
             return;
         }
