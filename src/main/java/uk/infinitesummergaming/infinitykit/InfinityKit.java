@@ -189,7 +189,7 @@ public final class InfinityKit {
         equipOrGive(player, EquipmentSlot.HEAD, makeKitItem(player, Items.CHAINMAIL_HELMET));
         equipOrGive(player, EquipmentSlot.CHEST, makeKitItem(player, Items.CHAINMAIL_CHESTPLATE));
         equipOrGive(player, EquipmentSlot.LEGS, makeKitItem(player, Items.CHAINMAIL_LEGGINGS));
-        equipOrGive(player, EquipmentSlot.FEET, makeKitItem(player, Items.LEATHER_BOOTS));
+        equipOrGive(player, EquipmentSlot.FEET, makeKitItem(player, Items.CHAINMAIL_BOOTS));
         equipOrGive(player, EquipmentSlot.OFFHAND, makeKitItem(player, Items.SHIELD));
 
         give(player, makeKitItem(player, Items.IRON_SWORD));
