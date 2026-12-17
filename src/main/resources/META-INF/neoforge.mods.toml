@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "infinitykit"
+version = "0.2.3a"
+displayName = "Infinity Kit"
+authors = "Infinite Summer Gaming"
+description = '''
+The kit you start with, and the kit you end with.
+A soulbound starter kit given once on first login, now with an infinite cookie.
+'''
+
+[[dependencies.infinitykit]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.1.2.130,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.infinitykit]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.1.2]"
+ordering = "NONE"
+side = "BOTH"

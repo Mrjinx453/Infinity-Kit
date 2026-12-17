@@ -1,0 +1,9 @@
+{
+  "infinitykit.kit.received": "Your Infinity Kit has arrived. It is yours — look after it, and it will stay with you.",
+  "infinitykit.cookie.received": "Something extra for your kit: an infinite cookie. It is never quite finished — look after it.",
+  "item.infinitykit.infinite_cookie": "Infinite Cookie",
+  "item.infinitykit.infinite_cookie.uses": "Uses: %s/%s",
+  "item.infinitykit.infinite_cookie.refills": "Never quite finished — slowly refills.",
+  "item.infinitykit.infinite_cookie.waiting": "All nibbled out — slowly refilling.",
+  "item.infinitykit.infinite_cookie.empty": "The cookie needs a moment to come back."
+}
