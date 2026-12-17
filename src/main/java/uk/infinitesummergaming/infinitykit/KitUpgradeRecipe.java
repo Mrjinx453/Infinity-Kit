@@ -1,7 +1,5 @@
 package uk.infinitesummergaming.infinitykit;
 
-import java.util.Optional;
-
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.NonNullList;
@@ -10,49 +8,63 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SmithingRecipe;
-import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 
-/** Crafting-grid upgrade: soulbound kit item + 2 of next material,
- * toolbox optional and returned. Smithing variant below uses the
- * toolbox as template, kit item as base, 1 material shown per slot
- * (smithing addition is one stack; cost 2 via stack count check). */
+/** Crafting-grid upgrade: kit item + 2 of next material, toolbox
+ * optional and returned. Without the toolbox the item must be
+ * soulbound kit gear; with the toolbox, spawned/non-soulbound gear
+ * also upgrades (0.3.2) and comes out soulbound. Material stacks
+ * bigger than the cost are accepted, leftovers returned.
+ * Smithing-table upgrade dropped for now (Dennis, 17 Dec 2026):
+ * crafting grid only, no smithing recipe registered, so no
+ * "empty ingredients" log warning. */
 public final class KitUpgradeRecipe extends CustomRecipe {
     public static final KitUpgradeRecipe INSTANCE = new KitUpgradeRecipe();
     public static final MapCodec<KitUpgradeRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
     public static final StreamCodec<RegistryFriendlyByteBuf, KitUpgradeRecipe> STREAM_CODEC = StreamCodec.unit(INSTANCE);
     public static final RecipeSerializer<KitUpgradeRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
 
-    record Match(ItemStack kit, KitTiers.Step step, int toolboxSlot) {}
+    record Match(int kitSlot, ItemStack kit, KitTiers.Step step, int toolboxSlot) {}
 
     static Match match(CraftingInput in) {
-        ItemStack kit = null;
-        KitTiers.Step step = null;
         int toolboxSlot = -1;
         for (int i = 0; i < in.size(); i++) {
-            ItemStack s = in.getItem(i);
-            if (s.isEmpty()) continue;
-            if (s.is(InfinityKit.REPAIR_TOOLBOX.get())) {
+            if (in.getItem(i).is(InfinityKit.REPAIR_TOOLBOX.get())) {
                 if (toolboxSlot >= 0) return null;
                 toolboxSlot = i;
-            } else if (kit == null && InfinityKit.isSoulbound(s) && KitTiers.stepFor(s) != null) {
+            }
+        }
+        boolean toolbox = toolboxSlot >= 0;
+        // 0.3.4 (Dennis): upgrade NEEDS the toolbox. Repair without
+        // it stays a feature; upgrade without it was a bug.
+        if (!toolbox) return null;
+
+        int kitSlot = -1;
+        ItemStack kit = null;
+        KitTiers.Step step = null;
+        for (int i = 0; i < in.size(); i++) {
+            ItemStack s = in.getItem(i);
+            if (s.isEmpty() || i == toolboxSlot) continue;
+            KitTiers.Step candidate = KitTiers.stepFor(s);
+            if (candidate != null) {
+                if (kit != null) return null;
                 kit = s;
-                step = KitTiers.stepFor(s);
+                kitSlot = i;
+                step = candidate;
             }
         }
         if (kit == null || step == null) return null;
+
         int materials = 0;
         for (int i = 0; i < in.size(); i++) {
             ItemStack s = in.getItem(i);
-            if (s.isEmpty() || s == kit || i == toolboxSlot) continue;
+            if (s.isEmpty() || i == kitSlot || i == toolboxSlot) continue;
             if (!s.is(step.material())) return null;
             materials += s.getCount();
         }
-        if (materials != InfinityKit.upgradeCost()) return null;
-        return new Match(kit, step, toolboxSlot);
+        if (materials < InfinityKit.upgradeCost()) return null;
+        return new Match(kitSlot, kit, step, toolboxSlot);
     }
 
     @Override
@@ -68,72 +80,21 @@ public final class KitUpgradeRecipe extends CustomRecipe {
 
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingInput in) {
-        NonNullList<ItemStack> rem = NonNullList.withSize(in.size(), ItemStack.EMPTY);
-        for (int i = 0; i < in.size(); i++) {
-            ItemStack s = in.getItem(i);
-            if (s.is(InfinityKit.REPAIR_TOOLBOX.get())) {
-                rem.set(i, s.copyWithCount(1));
-            }
-        }
-        return rem;
+        // 0.3.3 dupe fix: vanilla ResultSlot shrinks every slot by 1,
+        // then merges a same-item remainder back into that slot.
+        // Returning leftovers (8 diamonds, cost 2 -> remainder 6)
+        // made 7+6=13. So material remainder is EMPTY here; the
+        // extra cost-1 is consumed in ItemCraftedEvent (InfinityKit),
+        // vanilla takes its 1, leftovers simply stay in the slot.
+        // Toolbox: NOT returned here. 0.3.4: ItemCraftedEvent grows
+        // the toolbox by 1 before vanilla shrinks the grid, net
+        // effect toolbox kept (remainder route lost it on
+        // diamond->netherite in 0.3.3a testing).
+        return NonNullList.withSize(in.size(), ItemStack.EMPTY);
     }
 
     @Override
     public RecipeSerializer<KitUpgradeRecipe> getSerializer() {
         return SERIALIZER;
-    }
-
-    /** Smithing table: toolbox template + kit base + 2 material addition. */
-    public static final class Smithing implements SmithingRecipe {
-        public static final Smithing INSTANCE = new Smithing();
-        public static final MapCodec<Smithing> MAP_CODEC = MapCodec.unit(INSTANCE);
-        public static final StreamCodec<RegistryFriendlyByteBuf, Smithing> STREAM_CODEC = StreamCodec.unit(INSTANCE);
-        public static final RecipeSerializer<Smithing> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
-
-        @Override
-        public boolean matches(SmithingRecipeInput in, Level level) {
-            if (!in.template().is(InfinityKit.REPAIR_TOOLBOX.get())) return false;
-            if (!InfinityKit.isSoulbound(in.base())) return false;
-            KitTiers.Step step = KitTiers.stepFor(in.base());
-            return step != null && in.addition().is(step.material())
-                    && in.addition().getCount() >= InfinityKit.upgradeCost();
-        }
-
-        @Override
-        public ItemStack assemble(SmithingRecipeInput in) {
-            KitTiers.Step step = KitTiers.stepFor(in.base());
-            return step == null ? ItemStack.EMPTY : KitTiers.upgraded(in.base(), step);
-        }
-
-        @Override
-        public Optional<Ingredient> templateIngredient() {
-            return Optional.of(Ingredient.of(InfinityKit.REPAIR_TOOLBOX.get()));
-        }
-
-        @Override
-        public Ingredient baseIngredient() {
-            return Ingredient.of(KitTiers.STEPS.stream().map(KitTiers.Step::from).distinct()
-                    .toArray(net.minecraft.world.item.Item[]::new));
-        }
-
-        @Override
-        public Optional<Ingredient> additionIngredient() {
-            return Optional.of(Ingredient.of(KitTiers.STEPS.stream().map(KitTiers.Step::material).distinct()
-                    .toArray(net.minecraft.world.item.Item[]::new)));
-        }
-
-        @Override
-        public boolean showNotification() { return true; }
-
-        @Override
-        public String group() { return "infinitykit_upgrade"; }
-
-        @Override
-        public net.minecraft.world.item.crafting.PlacementInfo placementInfo() {
-            return net.minecraft.world.item.crafting.PlacementInfo.NOT_PLACEABLE;
-        }
-
-        @Override
-        public RecipeSerializer<Smithing> getSerializer() { return SERIALIZER; }
     }
 }

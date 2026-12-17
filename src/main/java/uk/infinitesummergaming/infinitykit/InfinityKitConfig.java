@@ -14,6 +14,9 @@ public final class InfinityKitConfig {
     public static final ModConfigSpec.IntValue UPGRADE_COST;
     public static final ModConfigSpec.BooleanValue GOLD_LAVA_IMMUNITY;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> MODDED_UPGRADES;
+    public static final ModConfigSpec.BooleanValue POWDERED_SNOW_BOOTS;
+    public static final ModConfigSpec.BooleanValue COOKIE_SPRINT;
+    public static final ModConfigSpec.IntValue COOKIE_SPRINT_BONUS;
 
     static {
         BUILDER.push("kit");
@@ -27,6 +30,10 @@ public final class InfinityKitConfig {
                         List.of(),
                         () -> "",
                         InfinityKitConfig::isValidItemId);
+        POWDERED_SNOW_BOOTS = BUILDER
+                .comment("Chainmail-or-better Infinity Kit boots walk on powdered snow, like leather boots do.",
+                        "Set to false to turn this off.")
+                .define("powdered_snow_boots", true);
         BUILDER.pop();
 
         BUILDER.push("cookie");
@@ -36,6 +43,14 @@ public final class InfinityKitConfig {
         COOKIE_RECHARGE_SECONDS = BUILDER
                 .comment("Seconds for one bite of the infinite cookie to come back.")
                 .defineInRange("recharge_seconds", 30, 1, 86400);
+        COOKIE_SPRINT = BUILDER
+                .comment("Hold the infinite cookie in your main hand and sprint to run faster.",
+                        "Set to false to turn this off. Fighting is still allowed.")
+                .define("sprint_enabled", true);
+        COOKIE_SPRINT_BONUS = BUILDER
+                .comment("How much faster sprinting with the cookie is, in percent.",
+                        "Example: 20 means 20 percent faster. 0 means no bonus.")
+                .defineInRange("sprint_speed_bonus_percent", 20, 0, 100);
         BUILDER.pop();
 
         BUILDER.push("upgrades");
@@ -47,7 +62,18 @@ public final class InfinityKitConfig {
                 .define("gold_lava_immunity", true);
         MODDED_UPGRADES = BUILDER
                 .comment("Extra modded upgrade steps beyond netherite, each as fromItemId|materialItemId|toItemId.",
-                        "Example: minecraft:netherite_chestplate|examplemod:example_ingot|examplemod:example_chestplate")
+                        "Example: minecraft:netherite_chestplate|examplemod:example_ingot|examplemod:example_chestplate",
+                        "ATM11 Allthemodium example (check exact item IDs in JEI first, names may differ):",
+                        "modded_upgrades = [",
+                        "  \"minecraft:netherite_helmet|allthemodium:allthemodium_ingot|allthemodium:allthemodium_helmet\",",
+                        "  \"minecraft:netherite_chestplate|allthemodium:allthemodium_ingot|allthemodium:allthemodium_chestplate\",",
+                        "  \"minecraft:netherite_leggings|allthemodium:allthemodium_ingot|allthemodium:allthemodium_leggings\",",
+                        "  \"minecraft:netherite_boots|allthemodium:allthemodium_ingot|allthemodium:allthemodium_boots\",",
+                        "  \"minecraft:netherite_sword|allthemodium:allthemodium_ingot|allthemodium:allthemodium_sword\",",
+                        "  \"minecraft:netherite_axe|allthemodium:allthemodium_ingot|allthemodium:allthemodium_axe\",",
+                        "  \"minecraft:netherite_shovel|allthemodium:allthemodium_ingot|allthemodium:allthemodium_shovel\",",
+                        "  \"minecraft:netherite_pickaxe|allthemodium:allthemodium_ingot|allthemodium:allthemodium_pickaxe\"",
+                        "]")
                 .defineListAllowEmpty("modded_upgrades", List.of(), () -> "", v -> v instanceof String);
         BUILDER.pop();
     }

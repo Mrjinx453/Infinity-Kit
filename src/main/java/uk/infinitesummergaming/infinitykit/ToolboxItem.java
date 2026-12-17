@@ -28,6 +28,8 @@ public final class ToolboxItem extends Item {
                     .withStyle(ChatFormatting.GRAY));
             builder.accept(Component.translatable("item.infinitykit.repair_toolbox.shield")
                     .withStyle(ChatFormatting.GRAY));
+            builder.accept(Component.translatable("item.infinitykit.repair_toolbox.smithing")
+                    .withStyle(ChatFormatting.GRAY));
             builder.accept(Component.translatable("item.infinitykit.repair_toolbox.gold")
                     .withStyle(ChatFormatting.GRAY));
         }

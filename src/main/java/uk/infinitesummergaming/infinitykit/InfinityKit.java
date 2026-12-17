@@ -122,11 +122,11 @@ public final class InfinityKit {
     private static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
     static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<KitRepairRecipe>> KIT_REPAIR = RECIPE_SERIALIZERS.register("kit_repair", () -> KitRepairRecipe.SERIALIZER);
     static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<KitUpgradeRecipe>> KIT_UPGRADE = RECIPE_SERIALIZERS.register("kit_upgrade", () -> KitUpgradeRecipe.SERIALIZER);
-    static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<KitUpgradeRecipe.Smithing>> KIT_SMITHING = RECIPE_SERIALIZERS.register("kit_smithing_upgrade", () -> KitUpgradeRecipe.Smithing.SERIALIZER);
-    static final net.neoforged.neoforge.registries.DeferredItem<ToolboxItem> REPAIR_TOOLBOX =
+    static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<KitSmithingRecipe>> KIT_SMITHING = RECIPE_SERIALIZERS.register("kit_smithing_upgrade", () -> KitSmithingRecipe.SERIALIZER);
+    public static final net.neoforged.neoforge.registries.DeferredItem<ToolboxItem> REPAIR_TOOLBOX =
             ITEMS.registerItem("repair_toolbox", ToolboxItem::new, properties -> properties.stacksTo(1));
 
-    static final net.neoforged.neoforge.registries.DeferredItem<InfiniteCookieItem> INFINITE_COOKIE =
+    public static final net.neoforged.neoforge.registries.DeferredItem<InfiniteCookieItem> INFINITE_COOKIE =
             ITEMS.registerItem("infinite_cookie", InfiniteCookieItem::new,
                     properties -> properties.stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).alwaysEdible().build()));
 
@@ -145,6 +145,7 @@ public final class InfinityKit {
         NeoForge.EVENT_BUS.addListener(InfinityKit::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(InfinityKit::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(InfinityKit::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(InfinityKit::onItemCrafted);
 
         LOGGER.info("Infinity Kit loading: the kit you start with, and the kit you end with.");
     }
@@ -164,6 +165,15 @@ public final class InfinityKit {
         }
 
         restorePendingSoulboundItems(player);
+        // 0.3.3 durability ladder applies to existing kit gear too.
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack s = player.getInventory().getItem(i);
+            if (isSoulbound(s)) KitTiers.stampDurability(s);
+        }
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack s = player.getItemBySlot(slot);
+            if (isSoulbound(s)) KitTiers.stampDurability(s);
+        }
 
         if (!Boolean.TRUE.equals(((IAttachmentHolder) player).getData(KIT_GIVEN.get()))) {
             giveKit(player);
@@ -212,9 +222,15 @@ public final class InfinityKit {
         }
     }
 
+    public static int upgradeCostPublic() { return upgradeCost(); }
+
     static int upgradeCost() {
         try { return Math.max(1, InfinityKitConfig.UPGRADE_COST.get()); }
         catch (RuntimeException e) { return 2; }
+    }
+
+    static void markSoulbound(ItemStack stack) {
+        stack.set(SOULBOUND.get(), true);
     }
 
     static void markTier(ItemStack stack, String tier, boolean grantsLava) {
@@ -229,10 +245,25 @@ public final class InfinityKit {
         return Boolean.TRUE.equals(stack.get(LAVA_UNLOCKED.get()))
                 || "gold".equals(stack.get(KIT_TIER.get()))
                 || "diamond".equals(stack.get(KIT_TIER.get()))
-                || "netherite".equals(stack.get(KIT_TIER.get()));
+                || "netherite".equals(stack.get(KIT_TIER.get()))
+                || isGoldOrBetterArmour(stack);
     }
 
-    /** Full armour set that has passed through gold keeps lava immunity. */
+    /** Golden, diamond or netherite armour piece (any slot). */
+    static boolean isGoldOrBetterArmour(ItemStack stack) {
+        Item i = stack.getItem();
+        return i == Items.GOLDEN_HELMET || i == Items.GOLDEN_CHESTPLATE
+                || i == Items.GOLDEN_LEGGINGS || i == Items.GOLDEN_BOOTS
+                || i == Items.DIAMOND_HELMET || i == Items.DIAMOND_CHESTPLATE
+                || i == Items.DIAMOND_LEGGINGS || i == Items.DIAMOND_BOOTS
+                || i == Items.NETHERITE_HELMET || i == Items.NETHERITE_CHESTPLATE
+                || i == Items.NETHERITE_LEGGINGS || i == Items.NETHERITE_BOOTS;
+    }
+
+    /** Full armour set that has passed through gold keeps lava immunity.
+     * 0.3.2: a full golden-or-better set counts even if spawned with
+     * /give (no soulbound/tier components) — in 0.3.1 spawned gold
+     * armour failed this check, so lava immunity appeared broken. */
     static boolean fullLavaSet(net.minecraft.world.entity.player.Player player) {
         try {
             if (!InfinityKitConfig.GOLD_LAVA_IMMUNITY.get()) return false;
@@ -240,9 +271,71 @@ public final class InfinityKit {
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                 EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             ItemStack piece = player.getItemBySlot(slot);
-            if (!isSoulbound(piece) || !lavaUnlocked(piece)) return false;
+            if (piece.isEmpty() || !lavaUnlocked(piece)) return false;
+            if (!isSoulbound(piece) && !isGoldOrBetterArmour(piece)) return false;
         }
         return true;
+    }
+
+    /** 0.3.3 dupe fix: crafting repair/upgrade cost can be 2, but
+     * vanilla ResultSlot only shrinks each grid slot by 1 and merges
+     * same-item remainders back (returning leftovers duped: 8
+     * diamonds in, 13 out). Remainders now return material EMPTY;
+     * here, before vanilla consumption, shrink the extra cost-1
+     * from material stacks. Result item tells repair (same item)
+     * from upgrade (next tier item). Fires per take, shift-click
+     * safe. Toolbox remainder returns it, never consumed. */
+    private static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer)) return;
+        var grid = event.getInventory();
+        ItemStack result = event.getCrafting();
+        if (result.isEmpty()) return;
+        ItemStack kit = null;
+        boolean toolbox = false;
+        for (int i = 0; i < grid.getContainerSize(); i++) {
+            ItemStack s = grid.getItem(i);
+            if (s.is(REPAIR_TOOLBOX.get())) toolbox = true;
+            else if (!s.isEmpty() && KitTiers.hasRepairMaterial(s)
+                    && (toolbox || isSoulbound(s) || KitTiers.stepFor(s) != null)) {
+                if (kit == null) kit = s;
+            }
+        }
+        if (kit == null) return;
+        KitTiers.Step step = KitTiers.stepFor(kit);
+        boolean upgrade = step != null && result.is(step.to());
+        int cost;
+        java.util.function.Predicate<ItemStack> isMaterial;
+        if (upgrade) {
+            cost = upgradeCost();
+            isMaterial = s -> s.is(step.material());
+        } else if (result.is(kit.getItem()) && kit.getDamageValue() > 0) {
+            cost = KitTiers.repairCost(kit);
+            ItemStack k = kit;
+            isMaterial = s -> KitTiers.isRepairMaterial(k, s);
+        } else {
+            return;
+        }
+        // 0.3.4: toolbox never consumed. Grow it by 1 now; vanilla
+        // ResultSlot shrinks every grid slot by 1 right after this
+        // event, net toolbox count unchanged. (Remainder route
+        // lost the toolbox on diamond->netherite in 0.3.3a.)
+        for (int i = 0; i < grid.getContainerSize(); i++) {
+            ItemStack s = grid.getItem(i);
+            if (s.is(REPAIR_TOOLBOX.get())) {
+                s.grow(1);
+                grid.setItem(i, s);
+                break;
+            }
+        }
+        int extra = cost - 1;
+        for (int i = 0; i < grid.getContainerSize() && extra > 0; i++) {
+            ItemStack s = grid.getItem(i);
+            if (s.isEmpty() || s == kit || s.is(REPAIR_TOOLBOX.get()) || !isMaterial.test(s)) continue;
+            int take = Math.min(extra, s.getCount());
+            s.shrink(take);
+            extra -= take;
+            grid.setItem(i, s);
+        }
     }
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -251,53 +344,130 @@ public final class InfinityKit {
         boolean lavaOrFire = source.is(DamageTypes.LAVA) || source.is(DamageTypeTags.IS_FIRE);
         if (lavaOrFire && fullLavaSet(player)) {
             event.setCanceled(true);
-            player.setRemainingFireTicks(0);
+            player.clearFire();
+            player.setRemainingFireTicks(-20);
         }
     }
 
+    /** Chainmail-or-better soulbound kit boots walk on powdered
+     * snow (0.3.4). Used by PowderSnowBlockMixin. */
+    public static boolean snowBoots(ItemStack stack) {
+        try {
+            if (!InfinityKitConfig.POWDERED_SNOW_BOOTS.get()) return false;
+        } catch (RuntimeException ignored) { }
+        if (!isSoulbound(stack)) return false;
+        Item i = stack.getItem();
+        return i == Items.CHAINMAIL_BOOTS || i == Items.IRON_BOOTS
+                || i == Items.GOLDEN_BOOTS || i == Items.DIAMOND_BOOTS
+                || i == Items.NETHERITE_BOOTS;
+    }
+
+    private static final Identifier COOKIE_SPRINT_ID =
+            Identifier.fromNamespaceAndPath(MOD_ID, "cookie_sprint");
+
     private static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && fullLavaSet(player)
-                && player.getRemainingFireTicks() > 0) {
-            player.setRemainingFireTicks(0);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (fullLavaSet(player) && player.getRemainingFireTicks() > 0) {
+            // No burning visual while lava-immune (0.3.3).
+            player.clearFire();
+            player.setRemainingFireTicks(-20);
         }
+        // Sprint cookie (0.3.4): main-hand cookie + sprinting =
+        // speed bonus, configurable, no fighting restriction.
+        var speed = player.getAttribute(
+                net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            boolean want = false;
+            int bonus = 20;
+            try {
+                want = InfinityKitConfig.COOKIE_SPRINT.get();
+                bonus = InfinityKitConfig.COOKIE_SPRINT_BONUS.get();
+            } catch (RuntimeException ignored) { }
+            want = want && bonus > 0 && player.isSprinting()
+                    && player.getMainHandItem().is(INFINITE_COOKIE.get());
+            if (want) {
+                var modifier = new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        COOKIE_SPRINT_ID, bonus / 100.0,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                if (!speed.hasModifier(COOKIE_SPRINT_ID)
+                        || speed.getModifier(COOKIE_SPRINT_ID).amount() != modifier.amount()) {
+                    speed.addTransientModifier(modifier);
+                }
+            } else if (speed.hasModifier(COOKIE_SPRINT_ID)) {
+                speed.removeModifier(COOKIE_SPRINT_ID);
+            }
+        }
+    }
+
+    private static int runGive(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx,
+                               ServerPlayer target, String tier) {
+        giveTierKit(target, tier);
+        ((IAttachmentHolder) target).setData(KIT_GIVEN.get(), true);
+        ((IAttachmentHolder) target).setData(COOKIE_GIVEN.get(), true);
+        ctx.getSource().sendSuccess(() -> Component.translatable(
+                "infinitykit.command.given_to", target.getGameProfile().name()), true);
+        return 1;
     }
 
     private static void onRegisterCommands(RegisterCommandsEvent event) {
         var give = Commands.literal("give")
-                .executes(ctx -> {
-                    ServerPlayer target = ctx.getSource().getPlayerOrException();
-                    giveKit(target);
-                    ((IAttachmentHolder) target).setData(KIT_GIVEN.get(), true);
-                    ((IAttachmentHolder) target).setData(COOKIE_GIVEN.get(), true);
-                    ctx.getSource().sendSuccess(() -> Component.translatable("infinitykit.command.given"), true);
-                    return 1;
-                })
+                .executes(ctx -> runGive(ctx, ctx.getSource().getPlayerOrException(), "starter"))
                 .then(Commands.argument("player", EntityArgument.player())
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .executes(ctx -> {
-                            ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
-                            giveKit(target);
-                            ((IAttachmentHolder) target).setData(KIT_GIVEN.get(), true);
-                            ((IAttachmentHolder) target).setData(COOKIE_GIVEN.get(), true);
-                            ctx.getSource().sendSuccess(() -> Component.translatable(
-                                    "infinitykit.command.given_to", target.getGameProfile().name()), true);
-                            return 1;
-                        }));
+                        .executes(ctx -> runGive(ctx, EntityArgument.getPlayer(ctx, "player"), "starter")));
+        // Tier kits: /infinitykit give basic|chain|iron|gold|diamond|netherite [player] (also /ik).
+        for (String tier : new String[]{"basic", "chain", "iron", "gold", "diamond", "netherite"}) {
+            give.then(Commands.literal(tier)
+                    .executes(ctx -> runGive(ctx, ctx.getSource().getPlayerOrException(), tier))
+                    .then(Commands.argument("player", EntityArgument.player())
+                            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                            .executes(ctx -> runGive(ctx, EntityArgument.getPlayer(ctx, "player"), tier))));
+        }
         event.getDispatcher().register(Commands.literal("infinitykit").then(give));
         event.getDispatcher().register(Commands.literal("ik").then(give));
     }
 
     private static void giveKit(ServerPlayer player) {
-        equipOrGive(player, EquipmentSlot.HEAD, makeKitItem(player, Items.CHAINMAIL_HELMET));
-        equipOrGive(player, EquipmentSlot.CHEST, makeKitItem(player, Items.CHAINMAIL_CHESTPLATE));
-        equipOrGive(player, EquipmentSlot.LEGS, makeKitItem(player, Items.CHAINMAIL_LEGGINGS));
-        equipOrGive(player, EquipmentSlot.FEET, makeKitItem(player, Items.CHAINMAIL_BOOTS));
-        equipOrGive(player, EquipmentSlot.OFFHAND, makeKitItem(player, Items.SHIELD));
+        giveTierKit(player, "starter");
+    }
 
-        give(player, makeKitItem(player, Items.IRON_SWORD));
-        give(player, makeKitItem(player, Items.STONE_AXE));
-        give(player, makeKitItem(player, Items.STONE_SHOVEL));
-        give(player, makeKitItem(player, Items.STONE_PICKAXE));
+    /** Starter kit, or a full gold/diamond/netherite kit for testing.
+     * Tier kits are marked with their tier and lava-unlocked: gold
+     * grants lava immunity, diamond/netherite count as passed
+     * through gold (immunity kept, per design). */
+    private static void giveTierKit(ServerPlayer player, String tier) {
+        Item[] armour;
+        Item[] tools;
+        switch (tier) {
+            case "iron" -> {
+                armour = new Item[]{Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS};
+                tools = new Item[]{Items.IRON_SWORD, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_PICKAXE};
+            }
+            case "gold" -> {
+                armour = new Item[]{Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS};
+                tools = new Item[]{Items.GOLDEN_SWORD, Items.GOLDEN_AXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_PICKAXE};
+            }
+            case "diamond" -> {
+                armour = new Item[]{Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS};
+                tools = new Item[]{Items.DIAMOND_SWORD, Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_PICKAXE};
+            }
+            case "netherite" -> {
+                armour = new Item[]{Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS};
+                tools = new Item[]{Items.NETHERITE_SWORD, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_PICKAXE};
+            }
+            default -> {
+                armour = new Item[]{Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS};
+                tools = new Item[]{Items.IRON_SWORD, Items.STONE_AXE, Items.STONE_SHOVEL, Items.STONE_PICKAXE};
+            }
+        }
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        for (int i = 0; i < slots.length; i++) {
+            equipOrGive(player, slots[i], makeTierItem(player, armour[i], tier));
+        }
+        equipOrGive(player, EquipmentSlot.OFFHAND, makeKitItem(player, Items.SHIELD));
+        for (Item tool : tools) {
+            give(player, makeTierItem(player, tool, tier));
+        }
         give(player, makeCookie());
 
         for (String rawId : InfinityKitConfig.OPTIONAL_ITEMS.get()) {
@@ -320,6 +490,7 @@ public final class InfinityKit {
     private static ItemStack makeKitItem(ServerPlayer player, Item item) {
         ItemStack stack = new ItemStack(item);
         stack.set(SOULBOUND.get(), true);
+        KitTiers.stampDurability(stack);
 
         var mending = player.level()
                 .registryAccess()
@@ -327,6 +498,17 @@ public final class InfinityKit {
                 .getOrThrow(Enchantments.MENDING);
         stack.enchant(mending, 1);
 
+        return stack;
+    }
+
+    private static ItemStack makeTierItem(ServerPlayer player, Item item, String tier) {
+        ItemStack stack = makeKitItem(player, item);
+        if (!"starter".equals(tier) && !"basic".equals(tier) && !"chain".equals(tier)) {
+            // gold grants lava; diamond/netherite passed through gold.
+            // chain/iron/basic get no lava immunity.
+            boolean lava = "gold".equals(tier) || "diamond".equals(tier) || "netherite".equals(tier);
+            markTier(stack, tier, lava);
+        }
         return stack;
     }
 

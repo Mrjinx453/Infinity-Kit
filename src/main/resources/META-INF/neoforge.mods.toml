@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "infinitykit"
-version = "0.3.1"
+version = "0.3.5"
 displayName = "Infinity Kit"
 authors = "Infinite Summer Gaming"
 description = '''
@@ -25,3 +25,13 @@ type = "required"
 versionRange = "[26.1.2]"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.infinitykit]]
+modId = "jei"
+type = "optional"
+versionRange = "[29,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[mixins]]
+config = "infinitykit.mixins.json"

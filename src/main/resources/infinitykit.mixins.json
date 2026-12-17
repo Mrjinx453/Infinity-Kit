@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "uk.infinitesummergaming.infinitykit.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SmithingMenuMixin",
+    "PowderSnowBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

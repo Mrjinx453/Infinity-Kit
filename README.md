@@ -2,7 +2,11 @@
 
 The kit you start with, and the kit you end with.
 
-## Test build 0.2.0 (was 0.1.0)
+## Test build 0.3.5
+
+Give commands: `/ik give basic|chain|iron|gold|diamond|netherite [player]`.
+
+## Earlier build notes
 
 Targets Minecraft 26.1.2, NeoForge 26.1.2.130, Java 25.
 

@@ -1,3 +1,8 @@
+## 0.3.5 — give commands for every tier (17 December 2026)
+
+- `/ik give basic|chain|iron|gold|diamond|netherite [player]` (also `/infinitykit give ...`): full kit at that tier for testing/replacement. Basic/chain = starter kit, iron = full iron, no lava immunity below gold.
+- Includes 0.3.2–0.3.4 fixes: dupe fix, smithing toolbox template, lava no-burning, durability ladder, JEI info, upgrade needs toolbox (not consumed), netherite ingot repair, powdered-snow boots, sprint cookie, config Allthemodium example.
+
 ## 0.3.1
 - Infinite Cookie shows cracked texture at 0 uses; full texture otherwise/after recharge.
 - Merged upstream 0.2.4 chainmail boots in starter kit and 0.2.5 cracked-cookie work.

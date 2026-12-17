@@ -9,6 +9,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.core.component.DataComponents;
 
 /** Upgrade paths. Armour leather>chain>iron>gold>diamond>netherite;
  * other gear stone/leather>iron (nuggets)>gold>diamond>netherite.
@@ -87,6 +88,12 @@ public final class KitTiers {
     public static boolean isRepairMaterial(ItemStack kit, ItemStack mat) {
         Item i = kit.getItem();
         if (i == Items.SHIELD) return mat.is(ItemTags.PLANKS) || mat.is(ItemTags.LOGS);
+        // 0.3.4: netherite repairs with a netherite INGOT (Dennis
+        // tested ingot, map wanted scrap, repair never matched).
+        // Scrap still accepted too.
+        if (repairItem(i) == Items.NETHERITE_INGOT) {
+            return mat.is(Items.NETHERITE_INGOT) || mat.is(Items.NETHERITE_INGOT);
+        }
         Item need = repairItem(i);
         return need != null && mat.is(need);
     }
@@ -108,15 +115,20 @@ public final class KitTiers {
             Map.entry(Items.DIAMOND_LEGGINGS, Items.DIAMOND), Map.entry(Items.DIAMOND_BOOTS, Items.DIAMOND),
             Map.entry(Items.DIAMOND_SWORD, Items.DIAMOND), Map.entry(Items.DIAMOND_AXE, Items.DIAMOND),
             Map.entry(Items.DIAMOND_SHOVEL, Items.DIAMOND), Map.entry(Items.DIAMOND_PICKAXE, Items.DIAMOND),
-            Map.entry(Items.NETHERITE_HELMET, Items.NETHERITE_SCRAP), Map.entry(Items.NETHERITE_CHESTPLATE, Items.NETHERITE_SCRAP),
-            Map.entry(Items.NETHERITE_LEGGINGS, Items.NETHERITE_SCRAP), Map.entry(Items.NETHERITE_BOOTS, Items.NETHERITE_SCRAP),
-            Map.entry(Items.NETHERITE_SWORD, Items.NETHERITE_SCRAP), Map.entry(Items.NETHERITE_AXE, Items.NETHERITE_SCRAP),
-            Map.entry(Items.NETHERITE_SHOVEL, Items.NETHERITE_SCRAP), Map.entry(Items.NETHERITE_PICKAXE, Items.NETHERITE_SCRAP),
+            Map.entry(Items.NETHERITE_HELMET, Items.NETHERITE_INGOT), Map.entry(Items.NETHERITE_CHESTPLATE, Items.NETHERITE_INGOT),
+            Map.entry(Items.NETHERITE_LEGGINGS, Items.NETHERITE_INGOT), Map.entry(Items.NETHERITE_BOOTS, Items.NETHERITE_INGOT),
+            Map.entry(Items.NETHERITE_SWORD, Items.NETHERITE_INGOT), Map.entry(Items.NETHERITE_AXE, Items.NETHERITE_INGOT),
+            Map.entry(Items.NETHERITE_SHOVEL, Items.NETHERITE_INGOT), Map.entry(Items.NETHERITE_PICKAXE, Items.NETHERITE_INGOT),
             Map.entry(Items.STONE_AXE, Items.COBBLESTONE), Map.entry(Items.STONE_SHOVEL, Items.COBBLESTONE),
             Map.entry(Items.STONE_PICKAXE, Items.COBBLESTONE), Map.entry(Items.STONE_SWORD, Items.COBBLESTONE));
 
     public static Item repairItem(Item item) {
         return REPAIR.get(item);
+    }
+
+    /** True if this item has a known repair material (shield included). */
+    public static boolean hasRepairMaterial(ItemStack stack) {
+        return stack.is(Items.SHIELD) || REPAIR.containsKey(stack.getItem());
     }
 
     /** 1 material from half durability or better, 2 from near-broken. */
@@ -125,10 +137,39 @@ public final class KitTiers {
         return kit.getDamageValue() * 2 <= kit.getMaxDamage() ? 1 : 2;
     }
 
+    /** Durability ladder (0.3.3, Dennis): every tier tougher than the
+     * last, exponential growth, gold buffed well past vanilla weak,
+     * diamond 2500, netherite higher again. Armour and tools share
+     * the ladder; shield sits at iron-plus. */
+    public static int durabilityFor(Item item) {
+        String n = item.toString();
+        if (item == Items.SHIELD) return 1500;
+        if (n.contains("netherite")) return 4000;
+        if (n.contains("diamond")) return 2500;
+        if (n.contains("golden")) return 1800;
+        if (n.contains("iron")) return 1200;
+        if (n.contains("chainmail")) return 700;
+        if (n.contains("stone")) return 350;
+        if (n.contains("leather")) return 350;
+        return 0;
+    }
+
+    /** Stamp ladder max-damage onto kit gear, keeping damage fraction. */
+    public static void stampDurability(ItemStack stack) {
+        int want = durabilityFor(stack.getItem());
+        if (want <= 0 || !stack.isDamageableItem()) return;
+        int oldMax = Math.max(1, stack.getMaxDamage());
+        if (oldMax == want) return;
+        double frac = (double) stack.getDamageValue() / oldMax;
+        stack.set(DataComponents.MAX_DAMAGE, want);
+        stack.setDamageValue((int) Math.round(frac * want));
+    }
+
     public static ItemStack upgraded(ItemStack kit, Step step) {
         int oldMax = Math.max(1, kit.getMaxDamage());
         double frac = kit.isDamageableItem() ? (double) kit.getDamageValue() / oldMax : 0.0;
         ItemStack out = kit.transmuteCopy(step.to(), 1);
+        stampDurability(out);
         if (out.isDamageableItem()) {
             out.setDamageValue((int) Math.round(frac * out.getMaxDamage()));
         }
