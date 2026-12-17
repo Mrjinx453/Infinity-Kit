@@ -36,3 +36,5 @@ Cookie settings live in the same file:
 uses = 8
 recharge_seconds = 60
 ```
+
+I edited it
