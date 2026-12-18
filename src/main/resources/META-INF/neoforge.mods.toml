@@ -4,12 +4,12 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "infinitykit"
-version = "0.4.6c-beta"
+version = "0.4.8-beta"
 displayName = "Infinity Kit"
 authors = "Infinite Summer Gaming"
 description = '''
 The kit you start with, and the kit you end with.
-A soulbound starter kit given once on first login, with infinite cookie, repair toolbox, tier upgrades, gold lava immunity, built-in Void Model Features 3D armour engine and Infinity Armour sets and Infinity Blade swords with High (3D) / Low (2D) client quality toggle. One jar: remove old 3d-test and void-model-features jars.
+A soulbound starter kit given once on first login, with infinite cookie, repair toolbox, tier upgrades, gold lava immunity, built-in Void Model Features 3D armour engine and Infinity Armour sets, Infinity tools and Infinity Blade swords with High (3D) / Low (2D) client quality toggle. One jar: remove old 3d-test and void-model-features jars.
 '''
 
 [[dependencies.infinitykit]]
@@ -46,6 +46,13 @@ type = "optional"
 versionRange = "[1,)"
 ordering = "AFTER"
 side = "CLIENT"
+
+[[dependencies.infinitykit]]
+modId = "ftbquests"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
 
 [[mixins]]
 config = "voidmodel.mixins.json"

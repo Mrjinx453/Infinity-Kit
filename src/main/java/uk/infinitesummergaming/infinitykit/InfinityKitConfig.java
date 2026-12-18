@@ -30,6 +30,8 @@ public final class InfinityKitConfig {
     public static final ModConfigSpec.ConfigValue<String> FLY_FADE_EFFECT;
     public static final ModConfigSpec.DoubleValue WEAPON_DAMAGE_BONUS;
     public static final ModConfigSpec.DoubleValue AXE_SPEED_BONUS;
+    public static final ModConfigSpec.BooleanValue INSTALL_QUESTS;
+    public static final ModConfigSpec.BooleanValue UPDATE_QUESTS;
 
     static {
         BUILDER.push("kit");
@@ -151,6 +153,22 @@ public final class InfinityKitConfig {
                         "  \"minecraft:netherite_pickaxe|allthemodium:allthemodium_ingot|allthemodium:allthemodium_pickaxe\"",
                         "]")
                 .defineListAllowEmpty("modded_upgrades", List.of(), () -> "", v -> v instanceof String);
+        BUILDER.pop();
+
+        BUILDER.push("quests");
+        INSTALL_QUESTS = BUILDER
+                .comment("Install the Infinity Kit quest chapter into FTB Quests, if FTB Quests is installed.",
+                        "Example: true means first start adds an Infinity Kit chapter to the quest book.",
+                        "Set to false and the mod never touches the quest book at all.",
+                        "Only our own chapter files are ever written. Other chapters are left alone.")
+                .define("install_quests", true);
+        UPDATE_QUESTS = BUILDER
+                .comment("When the mod updates, update the Infinity Kit quest chapter to match the new mod version.",
+                        "Example: true means an older chapter is backed up into a timestamped folder",
+                        "inside config/ftbquests/quests/ first, then replaced with the new chapter.",
+                        "Set to false to keep your existing chapter exactly as it is, edits and all.",
+                        "Deleting the chapter still stays deleted either way.")
+                .define("update_quests", true);
         BUILDER.pop();
     }
 

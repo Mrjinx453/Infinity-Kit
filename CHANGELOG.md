@@ -2,6 +2,141 @@
 
 Newest entries first. The current plan and checklist are in [PLAN.md](PLAN.md).
 
+## 0.4.8-beta — FTB Quests chapter that updates itself (18 December 2026)
+For Dark. Built 18 Dec 2026. Compile clean (JDK 25, hand-compile against
+0.4.7-beta jar + patched MC 26.1.2), jar contents verified, installer
+headless-tested (31 checks). NOT client-tested.
+
+## Added
+- The mod now ships its own FTB Quests chapter (Route A: one original
+  Infinity Kit chapter only, never the whole pack book).
+  Bundled in the jar under `data/infinitykit/ftbquests/`:
+  chapter + lang + reward table + `quest_version.txt` marker (quest v1).
+- Installer runs on common setup: after COMMON config load (toggles read
+  real values), long before FTB Quests reads `config/ftbquests/quests/`
+  at world/server start, so install/update applies that same launch.
+  No FTB Quests dependency in code; presence checked by mod id only.
+- Fresh install: if FTB Quests is present and `install_quests` is on,
+  writes only our three files:
+  `chapters/infinity_kit.json5`,
+  `lang/en_us/chapters/infinity_kit.json5`,
+  `reward_tables/infinity_kit.json5`,
+  plus marker `infinitykit_quest_version.txt`. Other chapters untouched.
+- Update on mod update (Dark's ask): when a future jar bundles a higher
+  quest version than the marker, existing chapter files are first backed
+  up into `config/ftbquests/quests/infinitykit-backup-<timestamp>/`,
+  then only our three files are overwritten and the marker bumped.
+  A hand-copied chapter with no marker is treated the same way.
+  If the backup fails, nothing is overwritten. Any installer failure is
+  logged, never crashes loading.
+- Current/newer marker: nothing happens. Deleting the chapter stays
+  deleted, edits to a current chapter are never overwritten, and
+  downgrading the mod leaves a newer chapter alone.
+- Config toggles, plain comments, existing style:
+  `install_quests` (default true) — off = mod never touches quest book.
+  `update_quests` (default true) — off = fresh install still happens,
+  existing chapter kept exactly as-is, marker left old so turning it
+  back on later still updates.
+- Optional `ftbquests` dependency declared in mods.toml (ordering AFTER).
+  Mod loads fine without FTB Quests; installer just logs and skips.
+
+## The chapter (17 quests, linear snake, item tasks mostly)
+Welcome > Infinite Cookie > Repair Toolbox > Infinpain armour >
+Infinity Tools > Infinity Shield > leather>chain vanilla path >
+Infinron armour > Infinron Blade > InfinGold armour > Swim in Lava
+(full-gold lava immunity) > Infindia armour > Infindia Shield >
+Infinrite armour > Infinrite Blade > /fly > The Kit You End With.
+Beginner text throughout: what / why / how + JEI tips.
+Rewards per OG rules: relevant same-mod / next-step material in
+16/32/64 amounts, random rolls only from our own `infinity_kit`
+reward table (cobble/iron/gold/logs/diamond/netherite scrap),
+XP levels chapter-end only (17 levels, one per quest, cap 20).
+Every `infinitykit:` item ID verified against the 0.4.7-beta jar
+lang/assets. Chapter ID prefix `1C1` / table `1C2`, no clash with
+the pack book v1.8 (`1Axx`/`1Bxx`). Nicknames only.
+
+## Verified headless
+- Installer temp-dir tests, 31 checks pass: fresh install; re-run
+  up-to-date with edits preserved; deleted stays deleted; update over
+  old (backup made with old contents, only our files replaced, pack
+  chapter untouched, marker bumped); no-marker hand copy backed up
+  and updated; `update_quests` off (kept + fresh still installs);
+  `install_quests` off (nothing written); no FTB Quests (nothing
+  written); downgrade left alone.
+- Jar diff vs 0.4.7-beta: only mods.toml, InfinityKit,
+  InfinityKitConfig, CookieState (recompile, same source) changed;
+  QuestInstaller(+Hook) classes and 4 quest resources added;
+  nothing removed, 66 PNGs intact. Version 0.4.8-beta in mods.toml.
+
+## Test spots (exact)
+1. Pack WITH FTB Quests, no Infinity Kit chapter yet: start game,
+   log shows `Infinity Kit quests: installed Infinity Kit quest
+   chapter version 1`. Load world, quest book has Infinity Kit
+   chapter (cookie icon) near the front, 17 quests in a snake line.
+2. Open every quest: titles/subtitles/text show (no raw IDs),
+   icons are real items, no Missing Items anywhere.
+3. Hold the cookie / craft the toolbox: those quests tick.
+   Claim rewards: amounts as listed, random rolls give kit materials,
+   final quest gives 17 XP levels.
+4. Restart game: log shows `already at version 1`, chapter unchanged,
+   quest progress kept.
+5. Update path: edit marker `config/ftbquests/quests/infinitykit_quest_version.txt`
+   to `0`, restart. Log shows updated + backup path;
+   `infinitykit-backup-<timestamp>/` holds the old three files,
+   chapter is fresh v1, all other pack chapters untouched.
+   (Progress on same quest IDs should carry over — check.)
+6. Config: set `install_quests = false`, delete chapter + marker,
+   restart: no chapter comes back. Set back to true, restart: installs.
+7. Config: marker to `0` + `update_quests = false`, restart: chapter
+   left as-is. Set `update_quests = true`, restart: backup + update.
+8. Without FTB Quests (test profile): game loads clean, log shows
+   FTB Quests not installed, no `config/ftbquests` folder created.
+9. Delete the chapter files (leave marker), restart: stays deleted.
+
+## 0.4.7-beta — own Infinity tools (18 December 2026)
+For Dark. Built 18 Dec 2026. Compile clean (JDK 25, hand-compile against
+0.4.6c-beta jar + patched MC 26.1.2), jar contents verified. NOT client-tested.
+
+## Added
+- Own Infinity tools, five tiers x sword/axe/shovel/pickaxe:
+  Infinpain (stone tier) > Infinron > InfinGold > Infindia > Infinrite.
+  IDs `infinitykit:infinpain_sword` pattern; JEI `:inf` finds them.
+- Blade style: maroon/purple/gold, infinity-symbol guard, tier-coloured edge.
+  Low = 32x32 2D sprite, High = 3D box model, existing quality switch
+  (`infinitykit:quality_high`, Controls > Infinity Kit) drives both.
+- Starter kit: Infinron sword + Infinpain axe/shovel/pickaxe (was vanilla
+  iron sword + stone tools; sword strength kept). `/ik give iron|gold|diamond|netherite`
+  now give that tier's own tools. Creative tabs: combat + tools_and_utilities.
+- Infinpain tools craftable (cobblestone + sticks, vanilla patterns) and
+  repair with cobblestone; higher tiers repair with tier material.
+  Durability ladder 700/1200/1800/2500/4000; swords/axes +2 damage, axes +0.2 speed.
+  Axe strips logs, shovel flattens paths (vanilla behaviour kept).
+  Infinrite tools fire-resistant.
+- Upgrade path own tools tier to tier (toolbox + 2 next material, grid/smithing,
+  repairs to full). Vanilla gear path unchanged, including leather > chainmail
+  repair/upgrade for vanilla armour — kept on purpose.
+- Apotheosis-ready: normal vanilla tool components (sword/axe = melee_weapon,
+  pickaxe/shovel = breaker), loot_category_overrides data map pinning all own
+  armour/tools/shields, cookie + toolbox = apotheosis:none,
+  cannot_be_duplicated tag for all kit gear, vanilla swords/axes/pickaxes/shovels
+  + enchantable tags. No Apotheosis dependency.
+- Upgrade fix: attribute modifiers rebuilt from the new tier's prototype,
+  foreign (affix/gem) modifiers kept — gems/affixes/enchants survive upgrade
+  at the new tier's base stats instead of carrying the old tier's damage.
+- Viewer info: new Infinity Tools page; stale toolbox lines fixed
+  (netherite ingot not scrap, toolbox required, leather>chain vanilla only).
+
+## Test spots (exact)
+1. Loads clean, log no errors (also without Apotheosis: data map ignored clean?).
+2. JEI `:inf` shows 20 tools; creative tabs have them.
+3. `/ik give chain` = Infinron sword + Infinpain tools; `/ik give diamond` = Infindia tools.
+4. Low/High quality toggle flips tools 2D<->3D in hand and GUI.
+5. Craft Infinpain pickaxe; damage it, repair with cobblestone (1, then near-broken 2 + toolbox).
+6. Upgrade Infinpain axe > Infinron (grid + smithing, toolbox returned, full repair, +2 damage kept, damage/speed are iron tier not stone).
+7. Leather helmet + toolbox + 2 iron = chainmail helmet still works; leather repair with leather.
+8. In full pack with Apotheosis: reforge Infinron sword (melee pool) and Infindia pickaxe (breaker pool), socket a gem, upgrade gemmed piece, gem/affix survive; cookie/toolbox refuse reforging.
+9. Death with own tools: soulbound return, no dupe. Axe strip + shovel path still work.
+
 ## 0.4.6c-beta — INF-007 armour stand invisible body fix (17 December 2026)
 - INF-007: armour stand body was invisible wearing claimed armour (own Infinpain>Infinrite and vanilla tiers) — 3D armour/toolbox floated with no stand under it. Root cause: the stand's body model (ArmorStandModel) extends the armour-layer model (ArmorStandArmorModel), so VMF's hide-flat-armour mixin also set skipDraw on the stand's own head/body/arms/legs.
 - Fix: VMF hides flat armour only, never the stand. applyVanillaVisibility now exempts ArmorStandModel (all parts forced draw) before any hiding; the separate armour-layer model still hides flat pieces under the 3D set, and player/mob skin-hiding is unchanged.

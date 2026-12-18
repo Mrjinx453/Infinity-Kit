@@ -29,6 +29,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
@@ -184,6 +185,34 @@ public final class InfinityKit {
     public static final net.neoforged.neoforge.registries.DeferredItem<GearItem>[] INFINRITE=new net.neoforged.neoforge.registries.DeferredItem[]{
         armourPiece("infinrite_helmet",M_NETH,ArmorType.HELMET),armourPiece("infinrite_chestplate",M_NETH,ArmorType.CHESTPLATE),
         armourPiece("infinrite_leggings",M_NETH,ArmorType.LEGGINGS),armourPiece("infinrite_boots",M_NETH,ArmorType.BOOTS)};
+
+    // Own Infinity tools (0.4.7-beta, Route B): same tier names as the armour,
+    // blade style, Low (2D) / High (3D) via the existing quality switch.
+    // Normal vanilla tool components, so Apotheosis sorts them itself:
+    // sword/axe = melee_weapon, pickaxe/shovel = breaker.
+    public static final net.neoforged.neoforge.registries.DeferredItem<? extends Item>[] INFINPAIN_TOOLS = toolSet("infinpain", ToolMaterial.STONE, 7.0F, -3.2F, false);
+    public static final net.neoforged.neoforge.registries.DeferredItem<? extends Item>[] INFINRON_TOOLS = toolSet("infinron", ToolMaterial.IRON, 6.0F, -3.1F, false);
+    public static final net.neoforged.neoforge.registries.DeferredItem<? extends Item>[] INFIN_GOLD_TOOLS = toolSet("infin_gold", ToolMaterial.GOLD, 6.0F, -3.0F, false);
+    public static final net.neoforged.neoforge.registries.DeferredItem<? extends Item>[] INFINDIA_TOOLS = toolSet("infindia", ToolMaterial.DIAMOND, 5.0F, -3.0F, false);
+    public static final net.neoforged.neoforge.registries.DeferredItem<? extends Item>[] INFINRITE_TOOLS = toolSet("infinrite", ToolMaterial.NETHERITE, 5.0F, -3.0F, true);
+
+    /** One tier of own tools: [sword, axe, shovel, pickaxe], vanilla baselines. */
+    @SuppressWarnings("unchecked")
+    private static net.neoforged.neoforge.registries.DeferredItem<? extends Item>[] toolSet(
+            String prefix, ToolMaterial material, float axeDamage, float axeSpeed, boolean fireResistant) {
+        return new net.neoforged.neoforge.registries.DeferredItem[]{
+            ITEMS.registerItem(prefix + "_sword", GearItem::new,
+                props -> fireResistant ? props.sword(material, 3.0F, -2.4F).rarity(Rarity.EPIC).fireResistant()
+                                       : props.sword(material, 3.0F, -2.4F).rarity(Rarity.EPIC)),
+            ITEMS.registerItem(prefix + "_axe", props -> new InfinityAxeItem(material, axeDamage, axeSpeed,
+                fireResistant ? props.rarity(Rarity.EPIC).fireResistant() : props.rarity(Rarity.EPIC))),
+            ITEMS.registerItem(prefix + "_shovel", props -> new InfinityShovelItem(material, 1.5F, -3.0F,
+                fireResistant ? props.rarity(Rarity.EPIC).fireResistant() : props.rarity(Rarity.EPIC))),
+            ITEMS.registerItem(prefix + "_pickaxe", GearItem::new,
+                props -> fireResistant ? props.pickaxe(material, 1.0F, -2.8F).rarity(Rarity.EPIC).fireResistant()
+                                       : props.pickaxe(material, 1.0F, -2.8F).rarity(Rarity.EPIC))
+        };
+    }
     // INF-005: never build an ItemStack during RegisterEvent — vanilla
     // components are not bound yet ("Components not bound yet" crash).
     // Mirror vanilla shield registration instead: equippableUnswappable
@@ -212,6 +241,8 @@ public final class InfinityKit {
         java.util.List<Item> out=new ArrayList<>();
         for (var a : java.util.List.of(INFINPAIN,INFINRON,INFIN_GOLD,INFINDIA,INFINRITE))
             for (var d : a) out.add(d.get());
+        for (var a : java.util.List.of(INFINPAIN_TOOLS,INFINRON_TOOLS,INFIN_GOLD_TOOLS,INFINDIA_TOOLS,INFINRITE_TOOLS))
+            for (var d : a) out.add(d.get());
         out.add(INFINITY_SHIELD.get()); out.add(INFINDIA_SHIELD.get()); return out;
     }
 
@@ -221,6 +252,7 @@ public final class InfinityKit {
         ITEMS.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
         modEventBus.addListener(InfinityKit::onBuildCreativeTab);
+        modEventBus.addListener(QuestInstallerHook::onCommonSetup);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, InfinityKitConfig.SPEC);
 
@@ -241,6 +273,8 @@ public final class InfinityKit {
         }
         if (event.getTabKey().identifier().getPath().equals("tools_and_utilities")) {
             event.accept(REPAIR_TOOLBOX.get());
+            for (var a : java.util.List.of(INFINPAIN_TOOLS,INFINRON_TOOLS,INFIN_GOLD_TOOLS,INFINDIA_TOOLS,INFINRITE_TOOLS))
+                for (var d : a) event.accept(d.get());
         }
         if (event.getTabKey().identifier().getPath().equals("combat")) {
             for (Item item : ownGear()) event.accept(item);
@@ -628,23 +662,23 @@ public final class InfinityKit {
         switch (tier) {
             case "iron" -> {
                 armour = java.util.Arrays.stream(INFINRON).map(d->(Item)d.get()).toArray(Item[]::new);
-                tools = new Item[]{Items.IRON_SWORD, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_PICKAXE};
+                tools = java.util.Arrays.stream(INFINRON_TOOLS).map(d->(Item)d.get()).toArray(Item[]::new);
             }
             case "gold" -> {
                 armour = java.util.Arrays.stream(INFIN_GOLD).map(d->(Item)d.get()).toArray(Item[]::new);
-                tools = new Item[]{Items.GOLDEN_SWORD, Items.GOLDEN_AXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_PICKAXE};
+                tools = java.util.Arrays.stream(INFIN_GOLD_TOOLS).map(d->(Item)d.get()).toArray(Item[]::new);
             }
             case "diamond" -> {
                 armour = java.util.Arrays.stream(INFINDIA).map(d->(Item)d.get()).toArray(Item[]::new);
-                tools = new Item[]{Items.DIAMOND_SWORD, Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_PICKAXE};
+                tools = java.util.Arrays.stream(INFINDIA_TOOLS).map(d->(Item)d.get()).toArray(Item[]::new);
             }
             case "netherite" -> {
                 armour = java.util.Arrays.stream(INFINRITE).map(d->(Item)d.get()).toArray(Item[]::new);
-                tools = new Item[]{Items.NETHERITE_SWORD, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_PICKAXE};
+                tools = java.util.Arrays.stream(INFINRITE_TOOLS).map(d->(Item)d.get()).toArray(Item[]::new);
             }
             default -> {
                 armour = java.util.Arrays.stream(INFINPAIN).map(d->(Item)d.get()).toArray(Item[]::new);
-                tools = new Item[]{Items.IRON_SWORD, Items.STONE_AXE, Items.STONE_SHOVEL, Items.STONE_PICKAXE};
+                tools = new Item[]{INFINRON_TOOLS[0].get(), INFINPAIN_TOOLS[1].get(), INFINPAIN_TOOLS[2].get(), INFINPAIN_TOOLS[3].get()};
             }
         }
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};

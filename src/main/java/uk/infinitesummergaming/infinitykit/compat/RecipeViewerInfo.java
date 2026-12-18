@@ -39,10 +39,17 @@ public final class RecipeViewerInfo {
                     List.of(
                         "Infinity Repair Toolbox — repairs and upgrades soulbound Infinity Kit gear. Never used up.",
                         "Repair (any crafting grid): damaged kit item + matching material = full repair. 1 material at half durability or better; 2 when near-broken (the 2-material repair needs the toolbox in the grid; it is returned).",
-                        "Repair materials: leather gear = leather, chain/iron = iron ingot, gold = gold ingot, diamond = diamond, netherite = netherite scrap, stone tools = cobblestone, shield = planks or a log.",
-                        "Upgrade: kit item + 2 of the next material (config: upgrade_cost, default 2). Toolbox optional in the grid and returned; or use a smithing table: toolbox as template, kit item as base, 2 material as addition.",
-                        "Armour path: leather > chainmail > iron > gold > diamond > netherite. Tool/weapon path: stone > iron (iron nuggets) > gold > diamond > netherite.",
-                        "Only soulbound kit gear can be repaired/upgraded this way. These are custom recipes, so viewers show this info page instead of a grid layout; the toolbox crafting recipe itself is a normal shaped recipe.")),
+                        "Repair materials: leather gear = leather, chain/iron = iron ingot, gold = gold ingot, diamond = diamond, netherite = netherite ingot, stone tools = cobblestone, shield = planks or a log.",
+                        "Upgrade: kit item + toolbox + 2 of the next material (config: upgrade_cost, default 2), in a crafting grid or smithing table (toolbox as template). The toolbox is required and never used up; upgrade repairs to full.",
+                        "Armour path: leather > chainmail > iron > gold > diamond > netherite (leather > chainmail is vanilla armour only; Infinity armour starts at Infinpain). Own tool path: Infinpain > Infinron > InfinGold > Infindia > Infinrite. Vanilla gear still upgrades along the vanilla path.",
+                        "Repair works on damaged kit gear (1-material repair needs soulbound; with the toolbox any matching gear repairs). These are custom recipes, so viewers show this info page instead of a grid layout; the toolbox crafting recipe itself is a normal shaped recipe.")),
+            new InfoPage("infinity_tools", "Infinity Tools",
+                    "infinitykit:infinpain_pickaxe", true,
+                    List.of(
+                        "Own Infinity tools in five tiers: Infinpain (stone tier) > Infinron > InfinGold > Infindia > Infinrite — sword, axe, shovel and pickaxe each, blade style with the Low (2D) / High (3D) quality switch (Controls > Infinity Kit).",
+                        "Starter kit: Infinron sword plus Infinpain axe, shovel and pickaxe. Infinpain tools are craftable with cobblestone and sticks, and repair with cobblestone; higher tiers repair with their tier material.",
+                        "Swords and axes carry +2 attack damage, axes +0.2 attack speed. Durability grows every tier: 700 / 1200 / 1800 / 2500 / 4000.",
+                        "With Apotheosis installed, Infinity tools and armour can be reforged and gemmed like normal gear (sword/axe = melee, pickaxe/shovel = breaker). Gems, affixes and enchants survive toolbox upgrades, repair and death. The cookie and toolbox can never be gemmed.")),
             new InfoPage("cookie", "Infinite Cookie",
                     "infinitykit:infinite_cookie", true,
                     List.of(

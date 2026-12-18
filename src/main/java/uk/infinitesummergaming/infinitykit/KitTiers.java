@@ -77,6 +77,22 @@ public final class KitTiers {
             s(InfinityKit.INFINDIA[1].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE[1].get(), "netherite"),
             s(InfinityKit.INFINDIA[2].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE[2].get(), "netherite"),
             s(InfinityKit.INFINDIA[3].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE[3].get(), "netherite"),
+            s(InfinityKit.INFINPAIN_TOOLS[0].get(), Items.IRON_INGOT, InfinityKit.INFINRON_TOOLS[0].get(), "iron"),
+            s(InfinityKit.INFINPAIN_TOOLS[1].get(), Items.IRON_INGOT, InfinityKit.INFINRON_TOOLS[1].get(), "iron"),
+            s(InfinityKit.INFINPAIN_TOOLS[2].get(), Items.IRON_INGOT, InfinityKit.INFINRON_TOOLS[2].get(), "iron"),
+            s(InfinityKit.INFINPAIN_TOOLS[3].get(), Items.IRON_INGOT, InfinityKit.INFINRON_TOOLS[3].get(), "iron"),
+            s(InfinityKit.INFINRON_TOOLS[0].get(), Items.GOLD_INGOT, InfinityKit.INFIN_GOLD_TOOLS[0].get(), "gold"),
+            s(InfinityKit.INFINRON_TOOLS[1].get(), Items.GOLD_INGOT, InfinityKit.INFIN_GOLD_TOOLS[1].get(), "gold"),
+            s(InfinityKit.INFINRON_TOOLS[2].get(), Items.GOLD_INGOT, InfinityKit.INFIN_GOLD_TOOLS[2].get(), "gold"),
+            s(InfinityKit.INFINRON_TOOLS[3].get(), Items.GOLD_INGOT, InfinityKit.INFIN_GOLD_TOOLS[3].get(), "gold"),
+            s(InfinityKit.INFIN_GOLD_TOOLS[0].get(), Items.DIAMOND, InfinityKit.INFINDIA_TOOLS[0].get(), "diamond"),
+            s(InfinityKit.INFIN_GOLD_TOOLS[1].get(), Items.DIAMOND, InfinityKit.INFINDIA_TOOLS[1].get(), "diamond"),
+            s(InfinityKit.INFIN_GOLD_TOOLS[2].get(), Items.DIAMOND, InfinityKit.INFINDIA_TOOLS[2].get(), "diamond"),
+            s(InfinityKit.INFIN_GOLD_TOOLS[3].get(), Items.DIAMOND, InfinityKit.INFINDIA_TOOLS[3].get(), "diamond"),
+            s(InfinityKit.INFINDIA_TOOLS[0].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE_TOOLS[0].get(), "netherite"),
+            s(InfinityKit.INFINDIA_TOOLS[1].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE_TOOLS[1].get(), "netherite"),
+            s(InfinityKit.INFINDIA_TOOLS[2].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE_TOOLS[2].get(), "netherite"),
+            s(InfinityKit.INFINDIA_TOOLS[3].get(), Items.NETHERITE_INGOT, InfinityKit.INFINRITE_TOOLS[3].get(), "netherite"),
             s(Items.SHIELD, Items.GOLD_INGOT, InfinityKit.INFINITY_SHIELD.get(), "gold"),
             s(InfinityKit.INFINITY_SHIELD.get(), Items.DIAMOND, InfinityKit.INFINDIA_SHIELD.get(), "diamond"));
 
@@ -111,6 +127,10 @@ public final class KitTiers {
         if (n.contains("infinrite")) return mat.is(Items.NETHERITE_INGOT);
         if (n.contains("infindia")) return mat.is(Items.DIAMOND);
         if (n.contains("infin_gold")) return mat.is(Items.GOLD_INGOT);
+        if (n.contains("infinpain")
+                && (n.endsWith("_sword") || n.endsWith("_axe") || n.endsWith("_shovel") || n.endsWith("_pickaxe"))) {
+            return mat.is(Items.COBBLESTONE);
+        }
         if (n.contains("infinron") || n.contains("infinpain")) return mat.is(Items.IRON_INGOT);
         if (i == Items.SHIELD) return mat.is(ItemTags.PLANKS) || mat.is(ItemTags.LOGS);
         // 0.3.4: netherite repairs with a netherite INGOT (Dark
@@ -231,6 +251,7 @@ public final class KitTiers {
 
     public static ItemStack upgraded(ItemStack kit, Step step) {
         ItemStack out = kit.transmuteCopy(step.to(), 1);
+        rebuildAttributeModifiers(out);
         stampDurability(out);
         // 0.3.7 (Dark): upgrading also repairs to full, every
         // tier, final tier included. Damaged diamond -> netherite
@@ -240,6 +261,36 @@ public final class KitTiers {
         }
         InfinityKit.markTier(out, step.tier(), step.grantsLava());
         return out;
+    }
+
+    /**
+     * transmuteCopy carries the whole component patch, including the old
+     * tier's ATTRIBUTE_MODIFIERS (base damage/speed, armour values, kit
+     * buffs), which would override the new tier's own stats. Rebuild from
+     * the new item's prototype modifiers and keep only foreign modifiers
+     * (e.g. Apotheosis affix/gem modifiers), so gems and affixes survive
+     * an upgrade at the new tier's base stats. Kit buffs are re-stamped
+     * by stampDurability.
+     */
+    private static void rebuildAttributeModifiers(ItemStack stack) {
+        if (!stack.hasNonDefault(DataComponents.ATTRIBUTE_MODIFIERS)) return;
+        var current = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,
+                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+        var rebuilt = new ItemStack(stack.getItem()).getOrDefault(
+                DataComponents.ATTRIBUTE_MODIFIERS,
+                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+        for (var entry : current.modifiers()) {
+            Identifier id = entry.modifier().id();
+            boolean baseOrKit = id.getNamespace().equals("minecraft")
+                    && (id.getPath().equals("base_attack_damage")
+                        || id.getPath().equals("base_attack_speed")
+                        || id.getPath().startsWith("armor."))
+                || id.getNamespace().equals("infinitykit");
+            if (!baseOrKit) {
+                rebuilt = rebuilt.withModifierAdded(entry.attribute(), entry.modifier(), entry.slot());
+            }
+        }
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, rebuilt);
     }
 
     private KitTiers() {}
