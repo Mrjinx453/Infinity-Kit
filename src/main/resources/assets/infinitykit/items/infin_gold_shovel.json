@@ -1,0 +1,14 @@
+{
+ "model": {
+  "type": "minecraft:condition",
+  "property": "infinitykit:quality_high",
+  "on_true": {
+   "type": "minecraft:model",
+   "model": "infinitykit:item/infin_gold_shovel_3d"
+  },
+  "on_false": {
+   "type": "minecraft:model",
+   "model": "infinitykit:item/infin_gold_shovel"
+  }
+ }
+}
