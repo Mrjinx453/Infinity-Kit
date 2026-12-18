@@ -1,0 +1,73 @@
+{
+  "id": "1C20000000000000",
+  "empty_weight": 0,
+  "loot_size": 1,
+  "rewards": [
+    {
+      "weight": 30,
+      "reward": {
+        "id": "1C20000000000001",
+        "type": "item",
+        "item": {
+          "id": "minecraft:cobblestone",
+          "count": 64
+        }
+      }
+    },
+    {
+      "weight": 25,
+      "reward": {
+        "id": "1C20000000000002",
+        "type": "item",
+        "item": {
+          "id": "minecraft:iron_ingot",
+          "count": 32
+        }
+      }
+    },
+    {
+      "weight": 20,
+      "reward": {
+        "id": "1C20000000000003",
+        "type": "item",
+        "item": {
+          "id": "minecraft:gold_ingot",
+          "count": 16
+        }
+      }
+    },
+    {
+      "weight": 15,
+      "reward": {
+        "id": "1C20000000000004",
+        "type": "item",
+        "item": {
+          "id": "minecraft:oak_log",
+          "count": 32
+        }
+      }
+    },
+    {
+      "weight": 7,
+      "reward": {
+        "id": "1C20000000000005",
+        "type": "item",
+        "item": {
+          "id": "minecraft:diamond",
+          "count": 16
+        }
+      }
+    },
+    {
+      "weight": 3,
+      "reward": {
+        "id": "1C20000000000006",
+        "type": "item",
+        "item": {
+          "id": "minecraft:netherite_scrap",
+          "count": 16
+        }
+      }
+    }
+  ]
+}

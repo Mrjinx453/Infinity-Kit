@@ -1,0 +1,3 @@
+1
+# Infinity Kit bundled quest version. Bump when the chapter changes;
+# installed chapters with an older marker get backed up then updated.

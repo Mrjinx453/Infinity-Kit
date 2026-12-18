@@ -1,0 +1,555 @@
+{
+  "id": "1C10000000000000",
+  "order_index": 1,
+  "icon": {
+    "id": "infinitykit:infinite_cookie",
+    "count": 1
+  },
+  "filename": "infinity_kit",
+  "default_quest_shape": "circle",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "icon": {
+        "id": "ftbquests:book",
+        "count": 1
+      },
+      "x": 0.0,
+      "y": 0.0,
+      "size": 1.5,
+      "id": "1C10000000000001",
+      "tasks": [
+        {
+          "id": "1C10000000000101",
+          "type": "checkmark"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000201",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cobblestone",
+            "count": 32
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infinite_cookie",
+        "count": 1
+      },
+      "x": 2.0,
+      "y": 0.0,
+      "size": 1.0,
+      "id": "1C10000000000002",
+      "dependencies": [
+        "1C10000000000001"
+      ],
+      "tasks": [
+        {
+          "id": "1C10000000000102",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infinite_cookie",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000202",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cookie",
+            "count": 16
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:repair_toolbox",
+        "count": 1
+      },
+      "x": 4.0,
+      "y": 0.0,
+      "size": 1.0,
+      "id": "1C10000000000003",
+      "dependencies": [
+        "1C10000000000002"
+      ],
+      "tasks": [
+        {
+          "id": "1C10000000000103",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:repair_toolbox",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000203",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 16
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infinpain_chestplate",
+        "count": 1
+      },
+      "x": 6.0,
+      "y": 0.0,
+      "size": 1.0,
+      "id": "1C10000000000004",
+      "dependencies": [
+        "1C10000000000003"
+      ],
+      "tasks": [
+        {
+          "id": "1C10000000000104",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infinpain_chestplate",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000204",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cobblestone",
+            "count": 64
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infinpain_pickaxe",
+        "count": 1
+      },
+      "x": 8.0,
+      "y": 0.0,
+      "size": 1.0,
+      "id": "1C10000000000005",
+      "dependencies": [
+        "1C10000000000004"
+      ],
+      "tasks": [
+        {
+          "id": "1C10000000000105",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infinpain_pickaxe",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000205",
+          "type": "item",
+          "item": {
+            "id": "minecraft:oak_log",
+            "count": 32
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infinity_shield",
+        "count": 1
+      },
+      "x": 10.0,
+      "y": 0.0,
+      "size": 1.0,
+      "id": "1C10000000000006",
+      "dependencies": [
+        "1C10000000000005"
+      ],
+      "tasks": [
+        {
+          "id": "1C10000000000106",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infinity_shield",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000206",
+          "type": "item",
+          "item": {
+            "id": "minecraft:oak_planks",
+            "count": 64
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "minecraft:chainmail_helmet",
+        "count": 1
+      },
+      "x": 10.0,
+      "y": 2.5,
+      "size": 1.0,
+      "id": "1C10000000000007",
+      "dependencies": [
+        "1C10000000000006"
+      ],
+      "tasks": [
+        {
+          "id": "1C10000000000107",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chainmail_helmet",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000207",
+          "type": "item",
+          "item": {
+            "id": "minecraft:leather",
+            "count": 16
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infinron_chestplate",
+        "count": 1
+      },
+      "x": 8.0,
+      "y": 2.5,
+      "size": 1.0,
+      "id": "1C10000000000008",
+      "dependencies": [
+        "1C10000000000007"
+      ],
+      "tasks": [
+        {
+          "id": "1C10000000000108",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infinron_chestplate",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000208",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 32
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infinron_sword",
+        "count": 1
+      },
+      "x": 6.0,
+      "y": 2.5,
+      "size": 1.0,
+      "id": "1C10000000000009",
+      "dependencies": [
+        "1C10000000000008"
+      ],
+      "tasks": [
+        {
+          "id": "1C10000000000109",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infinron_sword",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000209",
+          "type": "item",
+          "item": {
+            "id": "minecraft:gold_ingot",
+            "count": 16
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infin_gold_chestplate",
+        "count": 1
+      },
+      "x": 4.0,
+      "y": 2.5,
+      "size": 1.0,
+      "id": "1C1000000000000A",
+      "dependencies": [
+        "1C10000000000009"
+      ],
+      "tasks": [
+        {
+          "id": "1C1000000000010A",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infin_gold_chestplate",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C1000000000020A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:gold_ingot",
+            "count": 32
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infin_gold_helmet",
+        "count": 1
+      },
+      "x": 2.0,
+      "y": 2.5,
+      "size": 1.0,
+      "id": "1C1000000000000B",
+      "dependencies": [
+        "1C1000000000000A"
+      ],
+      "tasks": [
+        {
+          "id": "1C1000000000010B",
+          "type": "checkmark"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C1000000000020B",
+          "type": "random",
+          "table_id": "1C20000000000000"
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infindia_chestplate",
+        "count": 1
+      },
+      "x": 0.0,
+      "y": 2.5,
+      "size": 1.0,
+      "id": "1C1000000000000C",
+      "dependencies": [
+        "1C1000000000000B"
+      ],
+      "tasks": [
+        {
+          "id": "1C1000000000010C",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infindia_chestplate",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C1000000000020C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 16
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infindia_shield",
+        "count": 1
+      },
+      "x": 0.0,
+      "y": 5.0,
+      "size": 1.0,
+      "id": "1C1000000000000D",
+      "dependencies": [
+        "1C1000000000000C"
+      ],
+      "tasks": [
+        {
+          "id": "1C1000000000010D",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infindia_shield",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C1000000000020D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:oak_planks",
+            "count": 64
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infinrite_chestplate",
+        "count": 1
+      },
+      "x": 2.0,
+      "y": 5.0,
+      "size": 1.0,
+      "id": "1C1000000000000E",
+      "dependencies": [
+        "1C1000000000000D"
+      ],
+      "tasks": [
+        {
+          "id": "1C1000000000010E",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infinrite_chestplate",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C1000000000020E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 16
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infinrite_sword",
+        "count": 1
+      },
+      "x": 4.0,
+      "y": 5.0,
+      "size": 1.0,
+      "id": "1C1000000000000F",
+      "dependencies": [
+        "1C1000000000000E"
+      ],
+      "tasks": [
+        {
+          "id": "1C1000000000010F",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infinrite_sword",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C1000000000020F",
+          "type": "random",
+          "table_id": "1C20000000000000"
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "minecraft:feather",
+        "count": 1
+      },
+      "x": 6.0,
+      "y": 5.0,
+      "size": 1.0,
+      "id": "1C10000000000010",
+      "dependencies": [
+        "1C1000000000000F"
+      ],
+      "tasks": [
+        {
+          "id": "1C10000000000110",
+          "type": "checkmark"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000210",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 16
+          }
+        }
+      ]
+    },
+    {
+      "icon": {
+        "id": "infinitykit:infinrite_helmet",
+        "count": 1
+      },
+      "x": 8.0,
+      "y": 5.0,
+      "size": 1.5,
+      "id": "1C10000000000011",
+      "dependencies": [
+        "1C10000000000010"
+      ],
+      "tasks": [
+        {
+          "id": "1C10000000000111",
+          "type": "item",
+          "item": {
+            "id": "infinitykit:infinrite_helmet",
+            "count": 1
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C10000000000211",
+          "type": "random",
+          "table_id": "1C20000000000000"
+        },
+        {
+          "id": "1C10000000000311",
+          "type": "xp_levels",
+          "xp_levels": 17
+        }
+      ]
+    }
+  ]
+}
