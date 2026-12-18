@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
  * soulbound kit gear; with the toolbox, spawned/non-soulbound gear
  * also upgrades (0.3.2) and comes out soulbound. Material stacks
  * bigger than the cost are accepted, leftovers returned.
- * Smithing-table upgrade dropped for now (Dennis, 17 Dec 2026):
+ * Smithing-table upgrade dropped for now (Dark, 17 Dec 2026):
  * crafting grid only, no smithing recipe registered, so no
  * "empty ingredients" log warning. */
 public final class KitUpgradeRecipe extends CustomRecipe {
@@ -37,7 +37,7 @@ public final class KitUpgradeRecipe extends CustomRecipe {
             }
         }
         boolean toolbox = toolboxSlot >= 0;
-        // 0.3.4 (Dennis): upgrade NEEDS the toolbox. Repair without
+        // 0.3.4 (Dark): upgrade NEEDS the toolbox. Repair without
         // it stays a feature; upgrade without it was a bug.
         if (!toolbox) return null;
 

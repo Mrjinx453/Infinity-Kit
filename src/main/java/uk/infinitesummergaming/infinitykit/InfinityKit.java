@@ -496,7 +496,7 @@ public final class InfinityKit {
                     fadeEffect = InfinityKitConfig.FLY_FADE_EFFECT.get();
                 } catch (RuntimeException ignored) { }
                 if (fade > 0) {
-                    // 0.3.7a (Dennis): Slow Falling fade, config
+                    // 0.3.7a (Dark): Slow Falling fade, config
                     // choice levitation / slow_falling.
                     var effect = "levitation".equalsIgnoreCase(fadeEffect)
                             ? net.minecraft.world.effect.MobEffects.LEVITATION
@@ -609,7 +609,7 @@ public final class InfinityKit {
      * grants lava immunity, diamond/netherite count as passed
      * through gold (immunity kept, per design). */
     private static void giveTierKit(ServerPlayer player, String tier) {
-        // 0.3.7a (Dennis): basic kit is just cookie, torches,
+        // 0.3.7a (Dark): basic kit is just cookie, torches,
         // lanterns and toolbox. Chain is the full starter kit.
         if ("basic".equals(tier)) {
             give(player, makeCookie());
@@ -657,7 +657,7 @@ public final class InfinityKit {
         }
         give(player, makeCookie());
 
-        // 0.3.7 (Dennis): starter kit gets torches + lanterns,
+        // 0.3.7 (Dark): starter kit gets torches + lanterns,
         // plain stacks (not soulbound), counts in config.
         if ("starter".equals(tier) || "basic".equals(tier) || "chain".equals(tier)) {
             int torches = 16, lanterns = 2;

@@ -44,7 +44,7 @@ public final class KitTiers {
             s(Items.DIAMOND_CHESTPLATE, Items.NETHERITE_INGOT, Items.NETHERITE_CHESTPLATE, "netherite"),
             s(Items.DIAMOND_LEGGINGS, Items.NETHERITE_INGOT, Items.NETHERITE_LEGGINGS, "netherite"),
             s(Items.DIAMOND_BOOTS, Items.NETHERITE_INGOT, Items.NETHERITE_BOOTS, "netherite"),
-            // Other gear: stone -> iron costs iron ingots (0.3.6, Dennis tested ingots)
+            // Other gear: stone -> iron costs iron ingots (0.3.6, Dark tested ingots)
             s(Items.STONE_AXE, Items.IRON_INGOT, Items.IRON_AXE, "iron"),
             s(Items.STONE_SHOVEL, Items.IRON_INGOT, Items.IRON_SHOVEL, "iron"),
             s(Items.STONE_PICKAXE, Items.IRON_INGOT, Items.IRON_PICKAXE, "iron"),
@@ -113,7 +113,7 @@ public final class KitTiers {
         if (n.contains("infin_gold")) return mat.is(Items.GOLD_INGOT);
         if (n.contains("infinron") || n.contains("infinpain")) return mat.is(Items.IRON_INGOT);
         if (i == Items.SHIELD) return mat.is(ItemTags.PLANKS) || mat.is(ItemTags.LOGS);
-        // 0.3.4: netherite repairs with a netherite INGOT (Dennis
+        // 0.3.4: netherite repairs with a netherite INGOT (Dark
         // tested ingot, map wanted scrap, repair never matched).
         // Scrap still accepted too.
         if (repairItem(i) == Items.NETHERITE_INGOT) {
@@ -162,7 +162,7 @@ public final class KitTiers {
         return kit.getDamageValue() * 2 <= kit.getMaxDamage() ? 1 : 2;
     }
 
-    /** Durability ladder (0.3.3, Dennis): every tier tougher than the
+    /** Durability ladder (0.3.3, Dark): every tier tougher than the
      * last, exponential growth, gold buffed well past vanilla weak,
      * diamond 2500, netherite higher again. Armour and tools share
      * the ladder; shield sits at iron-plus. */
@@ -186,7 +186,7 @@ public final class KitTiers {
     }
 
     /** Stamp ladder max-damage onto kit gear, keeping damage
-     * fraction, plus weapon buff (0.3.7, Dennis): swords and axes
+     * fraction, plus weapon buff (0.3.7, Dark): swords and axes
      * +2 attack damage, axes slight attack-speed up. Modifier IDs
      * are ours, so re-stamping replaces, never stacks. */
     public static void stampDurability(ItemStack stack) {
@@ -232,7 +232,7 @@ public final class KitTiers {
     public static ItemStack upgraded(ItemStack kit, Step step) {
         ItemStack out = kit.transmuteCopy(step.to(), 1);
         stampDurability(out);
-        // 0.3.7 (Dennis): upgrading also repairs to full, every
+        // 0.3.7 (Dark): upgrading also repairs to full, every
         // tier, final tier included. Damaged diamond -> netherite
         // comes out at full durability.
         if (out.isDamageableItem()) {

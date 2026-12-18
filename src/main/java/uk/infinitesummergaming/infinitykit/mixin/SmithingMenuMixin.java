@@ -19,7 +19,7 @@ import uk.infinitesummergaming.infinitykit.KitSmithingRecipe;
 /** Smithing upgrade take (server only). Vanilla shrinks template,
  * base and addition by 1 each.
  *
- * 0.3.7 fix (Dennis: smithing consumed the toolbox): the old HEAD
+ * 0.3.7 fix (Dark: smithing consumed the toolbox): the old HEAD
  * grow(1) + slot.set() never worked — SimpleContainer.setItem
  * limitSize()s the stack to its max stack size (toolbox = 1), so
  * the grow was undone before vanilla shrank it to 0. Now: HEAD
