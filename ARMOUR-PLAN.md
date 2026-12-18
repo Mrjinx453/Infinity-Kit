@@ -1,5 +1,5 @@
 # Own Infinity Kit armour — plan (not in 0.3.5a hotfix)
-Goal (Dennis 17 Dec 2026): full armour that is OURS, named Infinity Kit, shows in JEI under :inf.
+Goal (DARK 17 Dec 2026): full armour that is OURS, named Infinity Kit, shows in JEI under :inf.
 - Register own items per tier/slot: infinitykit:infinity_helmet etc, or tiered infinitykit:chain_infinity_helmet... Decide naming so JEI :inf and @infinitykit both find them; lang names "Infinity Kit Helmet" etc.
 - Armour material/equipment asset: maroon/purple/gold uniform look, worn texture layer_1/layer_2 + item icons. Resource pack armour renders already approved as reference; bake textures in.
 - Stats: durability ladder already set (chain700 iron1200 gold1800 diamond2500 netherite4000), armour/toughness per tier >= vanilla equivalent, gold buffed.

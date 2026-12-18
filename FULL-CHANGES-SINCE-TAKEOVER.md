@@ -2,11 +2,11 @@
 
 Target: Minecraft 26.1.2 / NeoForge 26.1.2.130 / Java 25.
 Current version: **0.4.6c-beta** (`infinitykit-0.4.6c-beta-mc26.1.2-neoforge.jar`).
-Takeover point: v0.2.3a scan (17 Dec 2026). Dennis's own upstream work to v0.3.7a
+Takeover point: v0.2.3a scan (17 Dec 2026). DARK's own upstream work to v0.3.7a
 (/fly, cookie Speed II, starter extras, weapon buffs, toolbox hotfixes) was merged,
 never overwritten. This list covers DJ/Muse versions v0.3.0 → v0.4.6c-beta.
 Honest testing note: compile/JSON/jar audits by Muse; client/server confirmation
-is DJ/Dennis in game. Play-test ticks are never ticked by Muse.
+is DJ/DARK in game. Play-test ticks are never ticked by Muse.
 
 ## v0.3.0 — upgrades, gold lava immunity, repair toolbox
 - Tier upgrades: soulbound kit item + 2 of next material, crafting grid or smithing
@@ -23,11 +23,11 @@ is DJ/Dennis in game. Play-test ticks are never ticked by Muse.
 ## v0.3.1 — cracked cookie
 - Infinite Cookie shows cracked texture at 0 uses; full texture otherwise/recharged.
   Syncs on bite, recharge, give, inventory tick; old 0-use cookies fix themselves.
-- Merged Dennis upstream 0.2.4 chainmail starter boots + 0.2.5 cracked-cookie work.
+- Merged DARK upstream 0.2.4 chainmail starter boots + 0.2.5 cracked-cookie work.
 - Pushed to Mrjinx453/Infinity-Kit (commit 2212b75) + HANDOVER-0.3.1.md
   (3 PNG textures could not travel via text-only connector; in bundle zip).
 
-## Dennis upstream merged (not Muse work, preserved)
+## DARK upstream merged (not Muse work, preserved)
 - 0.3.5a toolbox stack/dupe hotfix; 0.3.6 stone tools→iron, cookie Speed II;
   0.3.7 smithing toolbox fix, repair toggles, upgrade repairs full, starter
   torches/lanterns, /fly, weapon +2 damage; 0.3.7a toolbox grid hotfix,
@@ -69,7 +69,7 @@ is DJ/Dennis in game. Play-test ticks are never ticked by Muse.
 - Stand ∞ looked messed up; root cause was old demo texture pack overriding
   definitions. Pack purged. No patch. Do not reintroduce that pack.
 
-## v0.4.5-beta — Dennis PDF fix/add list
+## v0.4.5-beta — DARK PDF fix/add list
 - FIX-1: reliable no-burn visual + fire ticks every tick for full
   InfinGold/Infindia/Infinrite and gold-passed vanilla sets, cumulative.
 - FIX-2: /fly fade message matches config (Slow Falling / Levitation).
@@ -125,11 +125,11 @@ is DJ/Dennis in game. Play-test ticks are never ticked by Muse.
 - INF-003 stand legs only — Fixed v0.4.4-beta. INF-004 CANCELLED (texture pack).
 - INF-005 shield crash — Fixed v0.4.6a-beta. INF-006 recipe parse — Fixed v0.4.6b-beta.
 - INF-007 invisible stand — Fixed v0.4.6c-beta. Next: INF-008.
-- All Fixed = shipped, pending DJ/Dennis client confirmation at exact spots.
+- All Fixed = shipped, pending DJ/DARK client confirmation at exact spots.
 
 ## Known limits / deferred
 - Paxel + tiered bows deferred. Breast-plate option design note only.
 - Binary files (jar, PNG textures, concept art) cannot travel through the
   text-only GitHub connector snapshot; they ship in the bundle/source zips
-  and need a manual GitHub Release upload or direct commit by Dennis/DJ.
+  and need a manual GitHub Release upload or direct commit by DARK/DJ.
   Hashes above verify exact files.
