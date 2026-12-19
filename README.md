@@ -87,6 +87,31 @@ JEI / REI / EMI optional · Apotheosis gem-able · FTB Quests optional
 - [ ] Shield first / third person
 - [ ] Hoe-can refill, area, mode, water, till
 
+
+## ⚙️ Config
+<details>
+<summary><b>Current config (click to expand)</b></summary>
+
+```toml
+[kit]
+	#Extra item IDs to add to the Infinity Kit when those items exist.
+	#Use full IDs such as "minecraft:torch" or "examplemod:example_item".
+	#Missing or invalid items are skipped and logged instead of crashing.
+	optional_items = []
+
+[cookie]
+	#How many bites the infinite cookie holds before it needs to refill.
+	# Default: 8
+	# Range: 1 ~ 64
+	uses = 8
+	#Seconds for one bite of the infinite cookie to come back.
+	# Default: 60
+	# Range: 1 ~ 86400
+	recharge_seconds = 60
+
+```
+</details>
+
 ---
 
 <details>
