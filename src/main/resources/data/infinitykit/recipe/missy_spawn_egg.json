@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GPG",
+    "PEP",
+    "GPG"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "minecraft:purple_dye",
+    "E": "minecraft:egg"
+  },
+  "result": {
+    "id": "infinitykit:missy_spawn_egg",
+    "count": 1
+  }
+}

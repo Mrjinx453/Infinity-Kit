@@ -2,6 +2,274 @@
 
 Newest entries first. The current plan and checklist are in [PLAN.md](PLAN.md).
 
+Push note (19 December 2026): 0.5.0-beta to 0.5.5-beta pushed to GitHub together
+in one batch at Dark's say-so (repo was at 0.4.8-beta). Dark tested 0.5.4-beta
+good on 19 Dec 2026; 0.5.5-beta (fireImmune removal on top of the 0.5.4 legs)
+is compile-clean and jar-verified, not client-tested yet. Text files only in
+this repo push: PNG textures and the jar are not in the repo (text-only
+connector); the local jar infinitykit-0.5.5-beta-mc26.1.2-neoforge.jar is the
+complete one. Local staging has no GearItem/KitTiers sources (known split-prep
+gap), so those stay at their repo versions. Out-of-beta direction for the next
+release is Dark's call.
+
+## Infinity Kit 0.5.5-beta
+
+For Dark. Built 19 Dec 2026.
+
+- Missy lava/fire immunity removed: entity builder fireImmune dropped (cause found in code, not gold armour). Lava/fire now hurt her at 150 HP; god-mode opt-in still protects.
+- Includes 0.5.4-beta frame-skeleton legs (test both together).
+- /fly fade wording checked: already says Slow Falling unless config set to levitation. No change needed.
+- Compile clean JDK 25 (InfinityKit.java against 0.5.4 jar + patched MC; staging missing GearItem/KitTiers sources, known split-prep gap), jar verified. Not client-tested yet.
+
+Test spots: load, stand front leg gap, walk swing, sit, lava HP drops, missy_hp 10 kill/respawn no duplicate, boat no duplicate.
+
+## Infinity Kit 0.5.4-beta
+
+For Dark. Built 19 Dec 2026.
+
+- Missy frame-skeleton legs: 14 segmented boxes from Missy v0.5-beta VMF, mirrored, hip pivots unchanged. No more uni-leg.
+- Only MissyModelData changed vs 0.5.3-beta; version bumped in neoforge.mods.toml.
+- Compile: MissyModelData standalone javac (JDK 25) clean; jar contents verified. Not client-tested yet.
+
+Test spots: stand front (two legs, gap), walk/run swing from hip, sit legs forward + body lowered, hands level, no floating sign.
+
+## Infinity Kit 0.5.3-beta — Missy duplicate/HP batch (Dark said GO)
+
+Built 19 Dec 2026 in separate copy repo-0.5.3-beta/; 0.5.2-beta untouched fallback
+(confirmed good by Dark, bugs below reported from that test).
+Compile clean JDK 25, MC 26.1.2 / NeoForge 26.1.2.130, jar verified. NOT client-tested yet.
+Jar: infinitykit-0.5.3-beta-mc26.1.2-neoforge.jar, 365,918 bytes, 315 files, 68 PNG textures baked in,
+SHA-256 b98382cdca9132bde7c1af500ae3d5b18608f47a45b8abb0c1cfc00f1d906166
+
+### Included
+- Uni-leg fix in game: leg boxes narrowed to exact Missy v0.3-beta widths from Model Viewer
+  storage (skin 3.2->2.5, boot 3.6->2.9, trim 3.6->3.2, cuff 3.4->2.7), visible gap
+  between legs (1.5 units skin, 0.8 trim), pivots unchanged.
+- Missy HP: god mode OFF by default. 150 HP default (missy_max_health config).
+  Old missy_invulnerable=true in existing configs no longer keeps god mode:
+  new opt-in setting missy_invulnerable_opt_in, default false.
+  Live change: /ik admin config missy_hp <1-1000> (singleplayer or gamemaster),
+  saved to config, health percentage kept.
+- Duplicate guards: no catch-up teleport while owner or Missy is a passenger
+  (boat ride duplicated her in 0.5.2-beta). One Missy per owner: summon/recall
+  brings the existing one and clears copies, never makes a new one; a once-a-second
+  check removes extra copies in any dimension (death duplicate); /missy dismiss
+  clears all copies in all dimensions.
+- Debug log toggle: debug_log config, default off; live /ik admin config debug_log true/false.
+  When on, summon/recall/dismiss/duplicate-removal/death/catch-up/config changes print
+  [InfinityKit debug] lines to latest.log.
+
+### Excluded (not overcooking)
+- /fly for everyone, HUD day counter/session timer/FPS, Scroll of Common Sense,
+  /ik replace kit, kit tools return, modular split (plan only), hair 2D note.
+
+### Exact test spots
+1. Load 0.5.3-beta clean: no crash, log clean. Config "Correcting" line once is OK
+   (new missy_max_health / missy_invulnerable_opt_in / debug_log settings).
+2. Uni-leg: front view standing, sneak-click sit, and walking — two separate legs, visible gap.
+3. Lava spot already set up: sitting Missy in lava takes damage now (150 HP, no god mode),
+   hurt bell sound, health drops. Get her out before she dies unless testing spot 4.
+4. Lower HP test: /ik admin config missy_hp 10, let her die (lava/creeper): one Missy
+   respawns/recalls, NO duplicate. Then /ik admin config missy_hp 150 to restore.
+5. Boat: ride a boat with Missy following/seated, sail far: no duplicate, no teleport
+   catch-up while either of you is riding. Get out, walk away: catch-up works again.
+6. /missy summon twice: still one Missy. /missy dismiss: all copies gone.
+7. Debug: /ik admin config debug_log true, summon/dismiss/teleport far: [InfinityKit debug]
+   lines in latest.log. debug_log false: lines stop.
+
+## Infinity Kit 0.5.2-beta — Missy polish batch (Dark said GO)
+
+Built 19 Dec 2026 in separate copy repo-0.5.2-beta/; 0.5.1-beta untouched fallback.
+Compile clean JDK 25, MC 26.1.2 / NeoForge 26.1.2.130, jar verified. NOT client-tested yet.
+Jar: infinitykit-0.5.2-beta-mc26.1.2-neoforge.jar, 361,595 bytes, 315 files,
+SHA-256 f6137e0aa69c5b83c7f090e117ae68cfc554bf4362a123b15fa25fc908cb0637
+
+### Included
+- Floating infinity sign removed (14 left-arm boxes, 120 -> 106 boxes).
+- Sitting pose: whole body lowered 6 units when sitting, feet near ground, no hover.
+- Cat sounds gone: amethyst chime idle/chat, bell hurt, amethyst break death.
+- Chat bubble short only ("Hello!", "Next step in chat", "Tip in chat"); full line in owner chat.
+- /missy summon|recall|dismiss alias (plus /ik missy...).
+- Log gift: right-click Missy holding a log -> 4 oak planks + line.
+
+### Excluded (not overcooking)
+- Keybind summon/recall, /spawn conditional, configurable lines/anti-abuse, hand repair/upgrade, map icon sprite (test Xaero first).
+
+### Exact test spots
+1. Load clean, no crash.
+2. Summon: /missy summon works; no floating infinity sign on her hand.
+3. Sneak+right-click sit: body lowers, feet on ground, no hover. Unsit stands normal.
+4. Right-click chat: short bubble above head, full gold line in chat only.
+5. Idle/chat sound is chime, no cat.
+6. Hold a log, right-click her: log consumed, 4 oak planks given.
+7. Facing/follow/teleport catch-up still work (0.5.1 spots).
+
+## Infinity Kit 0.5.1-beta — Missy fixes from Dark's first test
+
+Built 18 Dec 2026 in a separate copy (`repo-0.5.1-beta/`); 0.5.0-beta
+untouched as fallback. Compile clean (JDK 25, patched MC 26.1.2 /
+NeoForge 26.1.2.130), jar contents verified. NOT client-tested yet.
+No GitHub push / workshop update in this build step — bundled update
+plan below, public workshop at midnight progress update per Dark.
+
+Jar: `infinitykit-0.5.1-beta-mc26.1.2-neoforge.jar`
+360,874 bytes, 315 files,
+SHA-256 `35b06ddbf95e3058b119f877d30421b512b542ca72f3f9d3b3dcd64774c9126f`
+
+### Dark's 0.5.0-beta test (18 Dec 2026)
+Loads clean, Missy summons/follows (incl. flying), chat works.
+Found: facing backwards (hair at front), teleport/Waystones catch-up
+fails, chat hard to see, individual Mad Squad names with only
+Dark_453 in world, want player-only messages + chat bubbles ~10s,
+map icon like a player, craftable/capture egg idea.
+
+### Fixed / added in 0.5.1-beta
+- **Facing:** model z flipped; face/aviators/emblem now front (-Z),
+  hair/tail at back. No more moonwalking.
+- **Teleport catch-up (own check, twice a second):** however Dark
+  travelled — walking, flying, /tp, Waystones, portals, dimension
+  change — if Missy is over `missy_teleport_distance` (default 32)
+  away and not sitting, she teleports beside him. No Waystones
+  dependency; works with any teleport method.
+- **Visible private chat:** bright gold bold lines, sent to the owner
+  only (was already player-only in 0.5.0, never server broadcast —
+  confirmed in code; now much easier to see).
+- **Chat bubbles:** line shows above her head ~10 seconds
+  (`missy_chat_bubbles`, default true), then nameplate restores to
+  "Missy". Long lines will be one long nameplate — test readability.
+- **No individual names:** greet_4 and idle lines no longer name
+  Mist / Mister Smiles / TacDave; Mad Squad mention kept generic.
+  (Present-player-aware names = later, needs player-list check.)
+- **Craftable spawn egg (survival route):** gold ingot corners,
+  purple dye sides, egg centre. JEI shows it. Capture/2k-HP boss
+  idea noted for later, not in this batch.
+- Config: `missy_chat_bubbles`, `missy_teleport_distance`, plain
+  comments. Existing config auto-adds them ("Correcting" log line).
+
+### Research notes (technique/licence only, nothing copied)
+- **Kindred link Dark gave is a different mod:** PetitPotam/
+  kindred-spirit = "Pip", Fabric AI companion (26.3/1.21.1), AGPL-3.0,
+  client-side, voice/LLM brain. NOT Saereth's Kindred Spirits
+  companion mod in the pack (NeoForge 26.1.2, GeckoLib, bond/level).
+  No API found for Saereth's in search. Compat route if wanted:
+  optional-loaded check + ask Saereth / check licence first; never a
+  hard dependency. Follower-family UI (Missy, Vinnie later) = our own
+  screen inspired by companion UIs generally.
+- **Waystones** (TwelveIterations): All Rights Reserved. No code
+  needed — own distance check covers Waystones teleports generically.
+- **Xaero map icon:** Xaero renders entity icons from the model head
+  part by default, and supports sprite overrides via
+  `assets/xaerominimap/entity/icon/definition/<modid>/<entity>.json`
+  in a mod/resource pack. Our model has a named head part, so after
+  the facing fix the radar icon may just work — test spot below.
+  Sprite definition only once exact format verified from Xaero jar
+  example; not guessed into this build.
+- Configurable greeting/lines + anti-abuse filter + surprise phrases:
+  noted for next pass, not in 0.5.1.
+
+### Exact test spots
+1. Load 0.5.1-beta: no crash, log clean (config "Correcting" once OK).
+2. Summon: Missy faces you/movement direction, face + aviators front,
+   tail behind. Walk: no moonwalking.
+3. Right-click 4x: gold bold chat, bubble above head ~10s then back
+   to "Missy"; no individual names; other players (if any) see no
+   chat spam from her.
+4. Teleport far (/tp 200+ blocks): she arrives beside you within ~1s.
+5. Waystone teleport far: same.
+6. Sneak-click sit, teleport far: she stays (sitting = no catch-up).
+   Sneak-click again, teleport: she follows.
+7. Craft egg (gold/purple dye/egg), use in survival: tames + greets.
+8. Xaero minimap with entity icons on: check Missy's radar icon
+   (head? dot? backwards?).
+9. Nether portal trip: she follows through / catches up other side.
+10. Restart world: Missy persists, still yours, sitting state kept.
+
+### Honest limits
+- Bubble is a nameplate, not a real speech-bubble renderer; long
+  guide lines may overflow. Proper bubble = client render work later.
+- Teleport lands 1.5 blocks diagonal from owner; could land in a
+  wall/liquid in tight spots — report if seen.
+- Egg recipe has no config toggle (datapack recipe); capture route
+  and super-boss HP not built.
+- Map icon untested; Kindred Spirits compat not built.
+
+### Bundled update plan (Dark: one go, public at midnight)
+1. Dark tests 0.5.1-beta spots above.
+2. Then ONE bundled update: GitHub push (0.5.0+0.5.1 source/changelogs,
+   show code first, coordinate DJ), live/private workshop + logs
+   (0.5.1 latest, 0.5.0 previous, 0.4.8/0.2.3a fallback, unticked
+   test checklist, ticks preserved).
+3. Public workshop: midnight progress update, or earlier only if
+   Dark/DJ need it. Publish only on Dark's explicit say-so, with
+   AI-content disclaimer kept.
+
+## Infinity Kit 0.5.0-beta — Missy the follower
+
+For Dark. Built 18 Dec 2026. Compile clean (JDK 25, hand-compile against
+patched MC 26.1.2 + 0.4.8-beta jar), jar contents verified.
+NOT client-tested, NOT headless-server-tested. Dark reviews first:
+no GitHub push, no workshop update yet.
+
+### The surprise
+Missy is in Minecraft: follower, walking quest book and general guide.
+No AI smarts in game, just pre-programmed replies written by Missy
+(warm, dry humour, sarcasm off, nicknames Dark / Mist / Mister Smiles /
+TacDave).
+
+### Model choice
+VMF Missy v0.2-beta (120 boxes, the one Dark liked, glasses fixed),
+converted to entity model parts grouped head/body/arms/legs, with a
+generated colour atlas texture. The smooth NPC mesh stays in the Model
+Viewer; boxes are what Minecraft renders well, and they match the kit's
+own VMF armour style. Walk swing and sitting pose animated; arms stay
+out as modelled.
+
+### Added
+- Missy entity: nameplate "Missy", follows owner, hurries to catch up,
+  teleports when far (tamed-wolf style), never despawns.
+- Spawn egg (creative Spawn Eggs tab, purple/blue/gold) — she tames to
+  the nearest player and says hello.
+- Commands: `/ik missy summon`, `/ik missy recall`, `/ik missy dismiss`
+  (also under `/infinitykit missy ...`).
+- Right-click: chat. Rotates greeting, next quest step, tip.
+  Next step is guessed from what you carry, in quest chapter order:
+  cookie, toolbox, Infinpain tools/armour, shield, Infinron, InfinGold
+  (lava), Infindia, Infinrite, capstone.
+- Sneak + right-click: sit/stay toggle.
+- Idle barks now and then when near her owner, including a rare
+  "Lok Dun O" for Mist (1 in 50).
+- Config (plain comments): `missy_enabled`, `missy_follow_distance`,
+  `missy_chattiness` (0-3), `missy_invulnerable` (default true;
+  void and /kill still work).
+- Lang entries for entity, egg and every line. No hard dependencies.
+  JEI shows the spawn egg like any item; no JEI plugin code needed.
+
+### Honest limits
+- Client visual untested: proportions, texture atlas mapping, arm pose
+  and sitting pose all need Dark's eyes in game.
+- Progress detection is inventory-based guessing, not FTB Quests state.
+- One Missy per summon; summoning again adds another (dismiss first).
+- Follow distance config is read when she spawns, not live.
+- Cat sounds for ambient/hurt/death. She is part cat. It fits.
+
+### Exact test spots
+1. Load game with 0.5.0-beta: no crash, log clean.
+2. `/ik missy summon`: Missy appears beside you, nameplate showing,
+   greeting in chat. Check she looks like Missy (blue hair, ears,
+   aviators, maroon outfit, tail).
+3. Walk away: she follows; sprint far / teleport: she catches up or
+   teleports to you.
+4. Right-click her 4+ times: greeting, next-step guide matching what
+   you carry, tip. Empty inventory should say cookie first.
+5. Sneak + right-click: sits, chat confirms; again: follows.
+6. Spawn egg from creative: place her, she tames to you and greets.
+7. Hit her / lava / fall: no damage with default config.
+8. `/ik missy recall` from far away; `/ik missy dismiss` removes her.
+9. Config: `missy_chattiness = 0` silences idle barks;
+   `missy_enabled = false` blocks summon with a message.
+10. Restart world: she is still there, still yours, still sitting if
+    left sitting.
+
 ## 0.4.8-beta — FTB Quests chapter that updates itself (18 December 2026)
 For Dark. Built 18 Dec 2026. Compile clean (JDK 25, hand-compile against
 0.4.7-beta jar + patched MC 26.1.2), jar contents verified, installer
