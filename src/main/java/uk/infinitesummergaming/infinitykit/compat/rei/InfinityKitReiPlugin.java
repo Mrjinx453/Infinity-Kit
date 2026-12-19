@@ -2,6 +2,7 @@ package uk.infinitesummergaming.infinitykit.compat.rei;
 
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import me.shedaniel.math.Point;
@@ -11,6 +12,7 @@ import me.shedaniel.rei.api.client.gui.widgets.Widget;
 import me.shedaniel.rei.api.client.gui.widgets.Widgets;
 import me.shedaniel.rei.api.client.plugins.REIClientPlugin;
 import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
+import me.shedaniel.rei.api.client.registry.category.CategoryRegistry.CategoryConfiguration;
 import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
@@ -28,181 +30,110 @@ import net.minecraft.world.item.ItemStack;
 import uk.infinitesummergaming.infinitykit.compat.RecipeViewerInfo;
 import uk.infinitesummergaming.infinitykit.compat.ViewerItems;
 
-/**
- * Native REI integration: one "Infinity Kit Info" category
- * with a display per info page (toolbox repair/upgrade,
- * cookie, gold lava immunity, Infinity Armour 3D sets,
- * Void Model Features pack format). The page's item is the
- * display output, so REI recipe lookup on that item finds
- * the page. No transfer/plus button: nothing here crafts.
- *
- * <p>Optional by construction: REI's API is compileOnly and
- * this class is discovered by REI's {@code @REIPluginClient}
- * annotation scan, so it is never loaded — and REI's classes
- * are never needed — when REI is absent. REI itself needs
- * Architectury + Cloth Config; that is REI's requirement,
- * not Infinity Kit's.</p>
- */
 @REIPluginClient
-public final class InfinityKitReiPlugin
-        implements REIClientPlugin {
-    static final CategoryIdentifier<InfoDisplay> INFO =
-            CategoryIdentifier.of("infinitykit", "info");
+public final class InfinityKitReiPlugin implements REIClientPlugin {
+   static final CategoryIdentifier<InfinityKitReiPlugin.InfoDisplay> INFO = CategoryIdentifier.of("infinitykit", "info");
 
-    // removePlusButton is deprecated-for-removal in recent
-    // REI but is still the supported way to hide the
-    // transfer button; revisit when REI removes it.
-    @SuppressWarnings("removal")
-    @Override
-    public void registerCategories(CategoryRegistry registry) {
-        registry.add(new InfoCategory(),
-                CategoryRegistry.CategoryConfiguration
-                        ::removePlusButton);
-    }
+   public void registerCategories(CategoryRegistry var1) {
+      var1.add(new InfinityKitReiPlugin.InfoCategory(), CategoryConfiguration::removePlusButton);
+   }
 
-    @Override
-    public void registerDisplays(DisplayRegistry registry) {
-        for (RecipeViewerInfo.InfoPage page
-                : RecipeViewerInfo.pages()) {
-            registry.add(new InfoDisplay(page));
-        }
-    }
+   public void registerDisplays(DisplayRegistry var1) {
+      for (RecipeViewerInfo.InfoPage var3 : RecipeViewerInfo.pages()) {
+         var1.add(new InfinityKitReiPlugin.InfoDisplay(var3));
+      }
+   }
 
-    /** One info page. Serialized by page id only; the page
-     *  is re-read from RecipeViewerInfo on decode, so a
-     *  display can never drift from the shared data. */
-    static final class InfoDisplay extends BasicDisplay {
-        private final RecipeViewerInfo.InfoPage page;
+   private static RecipeViewerInfo.InfoPage requirePage(String var0) {
+      RecipeViewerInfo.InfoPage var1 = RecipeViewerInfo.page(var0);
+      if (var1 == null) {
+         throw new IllegalArgumentException("Unknown Infinity Kit info page: " + var0);
+      } else {
+         return var1;
+      }
+   }
 
-        InfoDisplay(RecipeViewerInfo.InfoPage page) {
-            super(List.of(), outputs(page),
-                    Optional.of(Identifier.fromNamespaceAndPath(
-                            "infinitykit",
-                            "info/" + page.id())));
-            this.page = page;
-        }
+   static final class InfoCategory implements DisplayCategory<InfinityKitReiPlugin.InfoDisplay> {
+      public CategoryIdentifier<? extends InfinityKitReiPlugin.InfoDisplay> getCategoryIdentifier() {
+         return InfinityKitReiPlugin.INFO;
+      }
 
-        RecipeViewerInfo.InfoPage page() {
-            return page;
-        }
+      public Component getTitle() {
+         return Component.literal("Infinity Kit Info");
+      }
 
-        private static List<EntryIngredient> outputs(
-                RecipeViewerInfo.InfoPage page) {
-            ItemStack stack = ViewerItems.stack(page.itemId(), 1);
-            return stack.isEmpty() ? List.of()
-                    : List.of(EntryIngredients.of(stack));
-        }
+      public Renderer getIcon() {
+         return EntryStacks.of(ViewerItems.stack("infinitykit:repair_toolbox", 1));
+      }
 
-        @Override
-        public CategoryIdentifier<?> getCategoryIdentifier() {
-            return INFO;
-        }
+      public int getDisplayWidth(InfinityKitReiPlugin.InfoDisplay var1) {
+         return 170;
+      }
 
-        @Override
-        public DisplaySerializer<? extends InfoDisplay>
-                getSerializer() {
-            return SERIALIZER;
-        }
+      public int getDisplayHeight() {
+         return 66;
+      }
 
-        static final DisplaySerializer<InfoDisplay> SERIALIZER =
-                DisplaySerializer.of(
-                        Codec.STRING.fieldOf("page")
-                                .xmap(id -> new InfoDisplay(
-                                                requirePage(id)),
-                                        display -> display.page
-                                                .id()),
-                        StreamCodec.composite(
-                                ByteBufCodecs.STRING_UTF8,
-                                display -> display.page.id(),
-                                id -> new InfoDisplay(
-                                        requirePage(id))));
-    }
+      public List<Widget> setupDisplay(InfinityKitReiPlugin.InfoDisplay var1, Rectangle var2) {
+         RecipeViewerInfo.InfoPage var3 = var1.page();
+         ArrayList var4 = new ArrayList();
+         var4.add(Widgets.createRecipeBase(var2));
+         int var5 = var2.x;
+         int var6 = var2.y;
+         if (!var1.getOutputEntries().isEmpty()) {
+            var4.add(Widgets.createSlot(new Point(var5 + 4, var6 + 4)).entries((Collection)var1.getOutputEntries().get(0)).markOutput());
+         }
 
-    private static RecipeViewerInfo.InfoPage requirePage(
-            String pageId) {
-        RecipeViewerInfo.InfoPage page =
-                RecipeViewerInfo.page(pageId);
-        if (page == null) {
-            throw new IllegalArgumentException(
-                    "Unknown Infinity Kit info page: " + pageId);
-        }
-        return page;
-    }
+         Component[] var7 = var3.lines().stream().map(Component::literal).toArray(Component[]::new);
+         var4.add(Widgets.createLabel(new Point(var5 + 26, var6 + 8), Component.literal(var3.name())).leftAligned().tooltip(var7));
+         List var8 = var3.lines();
 
-    static final class InfoCategory
-            implements DisplayCategory<InfoDisplay> {
-        @Override
-        public CategoryIdentifier<? extends InfoDisplay>
-                getCategoryIdentifier() {
-            return INFO;
-        }
+         for (int var9 = 1; var9 < Math.min(3, var8.size()); var9++) {
+            var4.add(
+               Widgets.createLabel(new Point(var5 + 4, var6 + 26 + (var9 - 1) * 12), Component.literal(truncate((String)var8.get(var9), 34)))
+                  .leftAligned()
+                  .tooltip(var7)
+            );
+         }
 
-        @Override
-        public Component getTitle() {
-            return Component.literal(
-                    RecipeViewerInfo.INFO_TITLE);
-        }
+         var4.add(Widgets.createLabel(new Point(var5 + 4, var6 + 52), Component.literal("Hover for the full page.")).leftAligned());
+         return var4;
+      }
 
-        @Override
-        public Renderer getIcon() {
-            return EntryStacks.of(ViewerItems.stack(
-                    RecipeViewerInfo.ICON_ITEM, 1));
-        }
+      private static String truncate(String var0, int var1) {
+         return var0.length() <= var1 ? var0 : var0.substring(0, var1 - 1) + "…";
+      }
+   }
 
-        @Override
-        public int getDisplayWidth(InfoDisplay display) {
-            return 170;
-        }
+   static final class InfoDisplay extends BasicDisplay {
+      private final RecipeViewerInfo.InfoPage page;
+      static final DisplaySerializer<InfinityKitReiPlugin.InfoDisplay> SERIALIZER = DisplaySerializer.of(
+         Codec.STRING.fieldOf("page").xmap(var0 -> new InfinityKitReiPlugin.InfoDisplay(InfinityKitReiPlugin.requirePage(var0)), var0 -> var0.page.id()),
+         StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, var0 -> var0.page.id(), var0 -> new InfinityKitReiPlugin.InfoDisplay(InfinityKitReiPlugin.requirePage(var0))
+         )
+      );
 
-        @Override
-        public int getDisplayHeight() {
-            return 66;
-        }
+      InfoDisplay(RecipeViewerInfo.InfoPage var1) {
+         super(List.of(), outputs(var1), Optional.of(Identifier.fromNamespaceAndPath("infinitykit", "info/" + var1.id())));
+         this.page = var1;
+      }
 
-        @Override
-        public List<Widget> setupDisplay(InfoDisplay display,
-                                         Rectangle bounds) {
-            RecipeViewerInfo.InfoPage page = display.page();
-            List<Widget> widgets = new ArrayList<>();
-            widgets.add(Widgets.createRecipeBase(bounds));
-            int x = bounds.x;
-            int y = bounds.y;
-            if (!display.getOutputEntries().isEmpty()) {
-                widgets.add(Widgets.createSlot(
-                                new Point(x + 4, y + 4))
-                        .entries(display.getOutputEntries()
-                                .get(0))
-                        .markOutput());
-            }
-            Component[] tooltip = page.lines().stream()
-                    .map(Component::literal)
-                    .toArray(Component[]::new);
-            widgets.add(Widgets.createLabel(
-                    new Point(x + 26, y + 8),
-                    Component.literal(page.name()))
-                    .leftAligned().tooltip(tooltip));
-            // First two body lines under the title; the full
-            // page is on the title hover (and in the data
-            // file / JEI / EMI info pages).
-            List<String> lines = page.lines();
-            for (int i = 1; i < Math.min(3, lines.size()); i++) {
-                widgets.add(Widgets.createLabel(
-                        new Point(x + 4, y + 26 + (i - 1) * 12),
-                        Component.literal(
-                                truncate(lines.get(i), 34)))
-                        .leftAligned().tooltip(tooltip));
-            }
-            widgets.add(Widgets.createLabel(
-                    new Point(x + 4, y + 52),
-                    Component.literal(
-                            "Hover for the full page."))
-                    .leftAligned());
-            return widgets;
-        }
+      RecipeViewerInfo.InfoPage page() {
+         return this.page;
+      }
 
-        private static String truncate(String line, int max) {
-            return line.length() <= max ? line
-                    : line.substring(0, max - 1) + "\u2026";
-        }
-    }
+      private static List<EntryIngredient> outputs(RecipeViewerInfo.InfoPage var0) {
+         ItemStack var1 = ViewerItems.stack(var0.itemId(), 1);
+         return var1.isEmpty() ? List.of() : List.of(EntryIngredients.of(var1));
+      }
+
+      public CategoryIdentifier<?> getCategoryIdentifier() {
+         return InfinityKitReiPlugin.INFO;
+      }
+
+      public DisplaySerializer<? extends InfinityKitReiPlugin.InfoDisplay> getSerializer() {
+         return SERIALIZER;
+      }
+   }
 }

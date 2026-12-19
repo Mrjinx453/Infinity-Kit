@@ -5,36 +5,21 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Namespaced-id to Item/ItemStack resolution shared by the
- * JEI and REI plugins. Only ever loaded from those plugin
- * classes, so it never runs when no viewer is installed.
- * Unknown ids resolve to null / an empty stack and callers
- * skip the page or slot rather than crashing registration.
- */
 public final class ViewerItems {
-    private ViewerItems() {
-    }
+   private ViewerItems() {
+   }
 
-    /** Item for a namespaced id, or null if unregistered. */
-    public static Item item(String namespacedId) {
-        if (namespacedId == null || namespacedId.isEmpty()) {
-            return null;
-        }
-        Identifier id = Identifier.tryParse(namespacedId);
-        if (id == null
-                || !BuiltInRegistries.ITEM.containsKey(id)) {
-            return null;
-        }
-        return BuiltInRegistries.ITEM.getValue(id);
-    }
+   public static Item item(String var0) {
+      if (var0 != null && !var0.isEmpty()) {
+         Identifier var1 = Identifier.tryParse(var0);
+         return var1 != null && BuiltInRegistries.ITEM.containsKey(var1) ? (Item)BuiltInRegistries.ITEM.getValue(var1) : null;
+      } else {
+         return null;
+      }
+   }
 
-    /** Stack of {@code count} for a namespaced id (empty if
-     *  the id is unknown or the count is not positive). */
-    public static ItemStack stack(String namespacedId,
-                                  int count) {
-        Item item = item(namespacedId);
-        if (item == null || count <= 0) return ItemStack.EMPTY;
-        return new ItemStack(item, count);
-    }
+   public static ItemStack stack(String var0, int var1) {
+      Item var2 = item(var0);
+      return var2 != null && var1 > 0 ? new ItemStack(var2, var1) : ItemStack.EMPTY;
+   }
 }
