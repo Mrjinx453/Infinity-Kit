@@ -1,19 +1,24 @@
 {
-  "values": [
-    "infinitykit:infinpain_axe",
-    "infinitykit:infinpain_shovel",
-    "infinitykit:infinpain_pickaxe",
-    "infinitykit:infinron_axe",
-    "infinitykit:infinron_shovel",
-    "infinitykit:infinron_pickaxe",
-    "infinitykit:infin_gold_axe",
-    "infinitykit:infin_gold_shovel",
-    "infinitykit:infin_gold_pickaxe",
-    "infinitykit:infindia_axe",
-    "infinitykit:infindia_shovel",
-    "infinitykit:infindia_pickaxe",
-    "infinitykit:infinrite_axe",
-    "infinitykit:infinrite_shovel",
-    "infinitykit:infinrite_pickaxe"
-  ]
+ "values": [
+  "infinitykit:infinpain_axe",
+  "infinitykit:infinpain_shovel",
+  "infinitykit:infinpain_pickaxe",
+  "infinitykit:infinron_axe",
+  "infinitykit:infinron_shovel",
+  "infinitykit:infinron_pickaxe",
+  "infinitykit:infin_gold_axe",
+  "infinitykit:infin_gold_shovel",
+  "infinitykit:infin_gold_pickaxe",
+  "infinitykit:infindia_axe",
+  "infinitykit:infindia_shovel",
+  "infinitykit:infindia_pickaxe",
+  "infinitykit:infinrite_axe",
+  "infinitykit:infinrite_shovel",
+  "infinitykit:infinrite_pickaxe",
+  "infinitykit:infinpain_hoe",
+  "infinitykit:infinron_hoe",
+  "infinitykit:infin_gold_hoe",
+  "infinitykit:infindia_hoe",
+  "infinitykit:infinrite_hoe"
+ ]
 }

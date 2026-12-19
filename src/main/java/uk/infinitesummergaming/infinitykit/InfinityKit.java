@@ -123,6 +123,15 @@ public final class InfinityKit {
    static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> LAVA_UNLOCKED = DATA_COMPONENTS.registerComponentType(
       "lava_unlocked", var0 -> var0.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL)
    );
+   public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> HOE_CAN_WATER = DATA_COMPONENTS.registerComponentType(
+      "hoe_can_water", var0 -> var0.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT)
+   );
+   public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> HOE_CAN_AREA = DATA_COMPONENTS.registerComponentType(
+      "hoe_can_area", var0 -> var0.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT)
+   );
+   public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> HOE_CAN_WATER_MODE = DATA_COMPONENTS.registerComponentType(
+      "hoe_can_water_mode", var0 -> var0.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL)
+   );
    private static final Items ITEMS = DeferredRegister.createItems("infinitykit");
    private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities("infinitykit");
    public static final DeferredHolder<EntityType<?>, EntityType<MissyEntity>> MISSY = ENTITIES.registerEntityType(
@@ -140,6 +149,9 @@ public final class InfinityKit {
    public static final DeferredItem<InfiniteCookieItem> INFINITE_COOKIE = ITEMS.registerItem(
       "infinite_cookie", InfiniteCookieItem::new, var0 -> var0.stacksTo(1).food(new Builder().nutrition(5).saturationModifier(0.6F).alwaysEdible().build())
    );
+   /** One hoe-can, no tiers (0.5.6): hoe + watering can, 8 buckets. */
+   public static final DeferredItem<HoeCanItem> INFINITY_HOE_CAN = ITEMS.registerItem(
+      "infinity_hoe_can", HoeCanItem::new, var0 -> var0.stacksTo(1).durability(1200).rarity(Rarity.EPIC));
    public static final TagKey<Item> REPAIRS_INFINITY = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("infinitykit", "repairs_infinity"));
    private static final ArmorMaterial M_CHAIN = gearMaterial(15, 2, 5, 4, 2, 0.0F, 0.0F);
    private static final ArmorMaterial M_IRON = gearMaterial(25, 2, 6, 5, 2, 0.0F, 0.0F);
@@ -181,15 +193,15 @@ public final class InfinityKit {
    // blade style, Low (2D) / High (3D) via the existing quality switch.
    // Normal vanilla tool components, so Apotheosis sorts them itself:
    // sword/axe = melee_weapon, pickaxe/shovel = breaker.
-   public static final DeferredItem<? extends Item>[] INFINPAIN_TOOLS = toolSet("infinpain", ToolMaterial.STONE, 7.0F, -3.2F, false);
-   public static final DeferredItem<? extends Item>[] INFINRON_TOOLS = toolSet("infinron", ToolMaterial.IRON, 6.0F, -3.1F, false);
-   public static final DeferredItem<? extends Item>[] INFIN_GOLD_TOOLS = toolSet("infin_gold", ToolMaterial.GOLD, 6.0F, -3.0F, false);
-   public static final DeferredItem<? extends Item>[] INFINDIA_TOOLS = toolSet("infindia", ToolMaterial.DIAMOND, 5.0F, -3.0F, false);
-   public static final DeferredItem<? extends Item>[] INFINRITE_TOOLS = toolSet("infinrite", ToolMaterial.NETHERITE, 5.0F, -3.0F, true);
+   public static final DeferredItem<? extends Item>[] INFINPAIN_TOOLS = toolSet("infinpain", ToolMaterial.STONE, 7.0F, -3.2F, -1.0F, -2.0F, false);
+   public static final DeferredItem<? extends Item>[] INFINRON_TOOLS = toolSet("infinron", ToolMaterial.IRON, 6.0F, -3.1F, -2.0F, -1.0F, false);
+   public static final DeferredItem<? extends Item>[] INFIN_GOLD_TOOLS = toolSet("infin_gold", ToolMaterial.GOLD, 6.0F, -3.0F, 0.0F, -3.0F, false);
+   public static final DeferredItem<? extends Item>[] INFINDIA_TOOLS = toolSet("infindia", ToolMaterial.DIAMOND, 5.0F, -3.0F, -3.0F, 0.0F, false);
+   public static final DeferredItem<? extends Item>[] INFINRITE_TOOLS = toolSet("infinrite", ToolMaterial.NETHERITE, 5.0F, -3.0F, -4.0F, 0.0F, true);
 
-   /** One tier of own tools: [sword, axe, shovel, pickaxe], vanilla baselines. */
+   /** One tier of own tools: [sword, axe, shovel, pickaxe, hoe], vanilla baselines. */
    @SuppressWarnings("unchecked")
-   private static DeferredItem<? extends Item>[] toolSet(String prefix, ToolMaterial material, float axeDamage, float axeSpeed, boolean fireResistant) {
+   private static DeferredItem<? extends Item>[] toolSet(String prefix, ToolMaterial material, float axeDamage, float axeSpeed, float hoeDamage, float hoeSpeed, boolean fireResistant) {
       return new DeferredItem[]{
          ITEMS.registerItem(prefix + "_sword", GearItem::new,
             props -> fireResistant ? props.sword(material, 3.0F, -2.4F).rarity(Rarity.EPIC).fireResistant()
@@ -198,7 +210,10 @@ public final class InfinityKit {
          ITEMS.registerItem(prefix + "_shovel", props -> new InfinityShovelItem(material, 1.5F, -3.0F, fireResistant ? props.rarity(Rarity.EPIC).fireResistant() : props.rarity(Rarity.EPIC))),
          ITEMS.registerItem(prefix + "_pickaxe", GearItem::new,
             props -> fireResistant ? props.pickaxe(material, 1.0F, -2.8F).rarity(Rarity.EPIC).fireResistant()
-                                   : props.pickaxe(material, 1.0F, -2.8F).rarity(Rarity.EPIC))
+                                   : props.pickaxe(material, 1.0F, -2.8F).rarity(Rarity.EPIC)),
+         ITEMS.registerItem(prefix + "_hoe",
+            props -> new InfinityHoeItem(material, hoeDamage, hoeSpeed,
+               fireResistant ? props.rarity(Rarity.EPIC).fireResistant() : props.rarity(Rarity.EPIC)))
       };
    }
    public static final DeferredItem<GearItem> INFINITY_SHIELD = ITEMS.registerItem("infinity_shield", GearItem::new, var0 -> shieldProps(var0, 1500));
@@ -258,7 +273,9 @@ public final class InfinityKit {
       }
 
       var0.add((Item)INFINITY_SHIELD.get());
-      var0.add((Item)INFINDIA_SHIELD.get());
+      // Shield is one tier only (0.5.6). Infindia Shield stays registered
+      // so old worlds keep their item, but kits/creative no longer give it.
+      var0.add((Item)INFINITY_HOE_CAN.get());
       return var0;
    }
 
@@ -271,6 +288,7 @@ public final class InfinityKit {
       RECIPE_SERIALIZERS.register(var1);
       var1.addListener(InfinityKit::onBuildCreativeTab);
       var1.addListener(QuestInstallerHook::onCommonSetup);
+      var1.addListener(InfinityKit::onRegisterPayloads);
       var2.registerConfig(Type.COMMON, InfinityKitConfig.SPEC);
       NeoForge.EVENT_BUS.addListener(InfinityKit::onPlayerLoggedIn);
       NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, InfinityKit::onPlayerDrops);
@@ -282,6 +300,10 @@ public final class InfinityKit {
       LOGGER.info("Infinity Kit loading: the kit you start with, and the kit you end with.");
    }
 
+   private static void onRegisterPayloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent var0) {
+      var0.registrar("1").playToServer(HoeCanPayload.TYPE, HoeCanPayload.STREAM_CODEC, HoeCanPayload::handle);
+   }
+
    private static void onBuildCreativeTab(BuildCreativeModeTabContentsEvent var0) {
       if (var0.getTabKey().identifier().getPath().equals("food_and_drinks")) {
          var0.accept((ItemLike)INFINITE_COOKIE.get());
@@ -289,6 +311,7 @@ public final class InfinityKit {
 
       if (var0.getTabKey().identifier().getPath().equals("tools_and_utilities")) {
          var0.accept((ItemLike)REPAIR_TOOLBOX.get());
+         var0.accept((ItemLike)INFINITY_HOE_CAN.get());
 
          for (DeferredItem[] var2 : List.of(INFINPAIN_TOOLS, INFINRON_TOOLS, INFIN_GOLD_TOOLS, INFINDIA_TOOLS, INFINRITE_TOOLS)) {
             for (DeferredItem var6 : var2) {
@@ -809,7 +832,7 @@ public final class InfinityKit {
                .executes(var0x -> runGive(var0x, EntityArgument.getPlayer(var0x, "player"), "starter"))
          );
 
-      for (String var5 : new String[]{"basic", "chain", "iron", "gold", "diamond", "netherite"}) {
+      for (String var5 : new String[]{"basic", "starter", "chain", "infinpain", "iron", "infinron", "gold", "infin_gold", "diamond", "infindia", "netherite", "infinrite"}) {
          var1.then(
             ((LiteralArgumentBuilder)Commands.literal(var5)
                   .executes(var1x -> runGive(var1x, ((CommandSourceStack)var1x.getSource()).getPlayerOrException(), var5)))
@@ -871,6 +894,7 @@ public final class InfinityKit {
       if ("basic".equals(var1)) {
          give(var0, makeCookie());
          give(var0, new ItemStack((ItemLike)REPAIR_TOOLBOX.get()));
+         give(var0, makeHoeCan(var0));
          int var17 = 16;
          int var18 = 2;
 
@@ -892,24 +916,28 @@ public final class InfinityKit {
          Item[] var3;
          switch (var1) {
             case "iron":
+            case "infinron":
                var2 = Arrays.stream(INFINRON).map(var0x -> (Item)var0x.get()).toArray(Item[]::new);
                var3 = Arrays.stream(INFINRON_TOOLS).map(var0x -> (Item)var0x.get()).toArray(Item[]::new);
                break;
             case "gold":
+            case "infin_gold":
                var2 = Arrays.stream(INFIN_GOLD).map(var0x -> (Item)var0x.get()).toArray(Item[]::new);
                var3 = Arrays.stream(INFIN_GOLD_TOOLS).map(var0x -> (Item)var0x.get()).toArray(Item[]::new);
                break;
             case "diamond":
+            case "infindia":
                var2 = Arrays.stream(INFINDIA).map(var0x -> (Item)var0x.get()).toArray(Item[]::new);
                var3 = Arrays.stream(INFINDIA_TOOLS).map(var0x -> (Item)var0x.get()).toArray(Item[]::new);
                break;
             case "netherite":
+            case "infinrite":
                var2 = Arrays.stream(INFINRITE).map(var0x -> (Item)var0x.get()).toArray(Item[]::new);
                var3 = Arrays.stream(INFINRITE_TOOLS).map(var0x -> (Item)var0x.get()).toArray(Item[]::new);
                break;
             default:
                var2 = Arrays.stream(INFINPAIN).map(var0x -> (Item)var0x.get()).toArray(Item[]::new);
-               var3 = new Item[]{(Item)INFINRON_TOOLS[0].get(), (Item)INFINPAIN_TOOLS[1].get(), (Item)INFINPAIN_TOOLS[2].get(), (Item)INFINPAIN_TOOLS[3].get()};
+               var3 = new Item[]{(Item)INFINRON_TOOLS[0].get(), (Item)INFINPAIN_TOOLS[1].get(), (Item)INFINPAIN_TOOLS[2].get(), (Item)INFINPAIN_TOOLS[3].get(), (Item)INFINPAIN_TOOLS[4].get()};
          }
 
          EquipmentSlot[] var19 = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -921,7 +949,7 @@ public final class InfinityKit {
          equipOrGive(
             var0,
             EquipmentSlot.OFFHAND,
-            makeKitItem(var0, !"diamond".equals(var1) && !"netherite".equals(var1) ? (Item)INFINITY_SHIELD.get() : (Item)INFINDIA_SHIELD.get())
+            makeKitItem(var0, (Item)INFINITY_SHIELD.get())
          );
 
          for (Item var8 : var3) {
@@ -929,7 +957,8 @@ public final class InfinityKit {
          }
 
          give(var0, makeCookie());
-         if ("starter".equals(var1) || "basic".equals(var1) || "chain".equals(var1)) {
+         give(var0, makeHoeCan(var0));
+         if ("starter".equals(var1) || "basic".equals(var1) || "chain".equals(var1) || "infinpain".equals(var1)) {
             int var22 = 16;
             int var24 = 2;
 
@@ -1002,12 +1031,20 @@ public final class InfinityKit {
 
    private static ItemStack makeTierItem(ServerPlayer var0, Item var1, String var2) {
       ItemStack var3 = makeKitItem(var0, var1);
-      if (!"starter".equals(var2) && !"basic".equals(var2) && !"chain".equals(var2)) {
-         boolean var4 = "gold".equals(var2) || "diamond".equals(var2) || "netherite".equals(var2);
+      if (!"starter".equals(var2) && !"basic".equals(var2) && !"chain".equals(var2) && !"infinpain".equals(var2)) {
+         boolean var4 = "gold".equals(var2) || "infin_gold".equals(var2) || "diamond".equals(var2) || "infindia".equals(var2) || "netherite".equals(var2) || "infinrite".equals(var2);
          markTier(var3, var2, var4);
       }
 
       return var3;
+   }
+
+   private static ItemStack makeHoeCan(ServerPlayer var0) {
+      ItemStack var1 = makeKitItem(var0, (Item)INFINITY_HOE_CAN.get());
+      var1.set((DataComponentType)HOE_CAN_WATER.get(), HoeCanItem.CAPACITY_MB);
+      var1.set((DataComponentType)HOE_CAN_AREA.get(), 3);
+      var1.set((DataComponentType)HOE_CAN_WATER_MODE.get(), true);
+      return var1;
    }
 
    private static ItemStack makeCookie() {

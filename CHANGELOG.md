@@ -2,6 +2,58 @@
 
 Newest entries first. The current plan and checklist are in [PLAN.md](PLAN.md).
 
+19 December 2026 — beta label dropped, as Dark asked. Local jar:
+`infinitykit-0.5.6-mc26.1.2-neoforge.jar` (Minecraft 26.1.2, NeoForge 26.1.2.130).
+
+## New
+- **Tier hoes** — the missing hoe: Infinpain / Infinron / InfinGold /
+  Infindia / Infinrite hoes, vanilla hoe recipes (2 material + 2 sticks),
+  vanilla tilling, in every kit, creative tab, hoe/mining/durability tags,
+  Apotheosis breaker pin.
+- **Infinity Hoe-Can** — one item, no tiers. Hoe blade on the back of a
+  watering can. Holds 8 buckets (8000 mB).
+  - Sneak + right-click air toggles HOE / WATER mode.
+  - Numpad 6 cycles area 1x1 / 3x3 / 5x5 / 7x7 / 9x9 while held
+    (rebindable in Controls > Infinity Kit; keybind, not radial, so no
+    Apotheosis clash).
+  - Water mode: right-click water to refill to full; right-click
+    crops/farmland to water the area — farmland hydrates, each crop has
+    a config chance (default 25%) of an extra growth tick, particles
+    stream from the spout, green sparkles on helped crops.
+  - Hoe mode: right-click dirt/grass/path to till the whole area.
+  - Recipe: iron hoe + bucket + gold ingot (shapeless).
+  - Config, plain comments: `hoe_can_growth_chance`,
+    `hoe_can_water_per_block_mb`.
+  - Given full in every kit (basic included).
+
+## Changed
+- **Commands match tiers**: `/ik give infinpain|infinron|infin_gold|
+  infindia|infinrite` (and `starter`). Old names basic/chain/iron/gold/
+  diamond/netherite still work.
+- **Kits adjusted**: every kit now includes its tier hoe + the hoe-can.
+- **Armour icons**: equipped-style icons per piece/tier (basic
+  placeholders from armour-icons-v0.1) instead of one icon for everything.
+- **Shield**: one tier only — kits/creative give the Infinity Shield at
+  every tier (Infindia Shield stays registered so old worlds keep it).
+  New texture: small infinity centred, not all over. Display: massive
+  and visible in third person, smaller/offset in first person so it is
+  not most of the screen.
+
+## Verified here (not a play-test)
+- Java compile clean (JDK 25, against patched MC 26.1.2 + NeoForge).
+- Jar: 344 files, all JSON parses, 74 PNGs, version 0.5.6 in mods.toml.
+- Water sim: 9x9 costs 162 mB at default, ~49 full 9x9 waterings per fill.
+- FML recognised "Infinity Kit 0.5.6" in a headless server attempt;
+  full server load not proven here (local mixin runtime too old for
+  Java 25 — environment limit, not a jar error seen).
+- Client test still Dark's: see workshop test spots, all unticked.
+
+## Known limits
+- Tier hoes are not yet in the toolbox upgrade/repair step list
+  (KitTiers source missing locally); they till/repair like vanilla hoes
+  for now. Hoe-can likewise repairs as a normal item.
+- No PNGs/jar in GitHub repo (text-only connector); local jar is complete.
+
 Push note (19 December 2026): 0.5.0-beta to 0.5.5-beta pushed to GitHub together
 in one batch at Dark's say-so (repo was at 0.4.8-beta). Dark tested 0.5.4-beta
 good on 19 Dec 2026; 0.5.5-beta (fireImmune removal on top of the 0.5.4 legs)

@@ -217,6 +217,23 @@ public final class InfinityKitConfig {
          }
       )
       .defineInRange("missy_teleport_distance", 32.0, 8.0, 256.0);
+   public static final DoubleValue HOE_CAN_GROWTH_CHANCE = BUILDER.comment(
+         new String[]{
+            "Hoe-can watering: chance each crop in the area gets an extra",
+            "growth tick per right-click. Example: 0.25 means 25 percent.",
+            "Set 0 to water/hydrate only, with no growth help."
+         }
+      )
+      .defineInRange("hoe_can_growth_chance", 0.25, 0.0, 1.0);
+   public static final IntValue HOE_CAN_WATER_PER_BLOCK = BUILDER.comment(
+         new String[]{
+            "Hoe-can water cost per block watered, in millibuckets.",
+            "The can holds 8000 (8 buckets). Example: 2 means a 9x9",
+            "watering costs 162, so about 49 full 9x9 waterings per fill.",
+            "Bigger number = refill more often."
+         }
+      )
+      .defineInRange("hoe_can_water_per_block_mb", 2, 0, 1000);
    static final ModConfigSpec SPEC = BUILDER.build();
 
    private InfinityKitConfig() {

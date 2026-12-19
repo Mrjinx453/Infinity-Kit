@@ -4,12 +4,12 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "infinitykit"
-version = "0.5.5-beta"
+version = "0.5.6"
 displayName = "Infinity Kit"
 authors = "Infinite Summer Gaming"
 description = '''
 The kit you start with, and the kit you end with.
-A soulbound starter kit given once on first login, with infinite cookie, repair toolbox, tier upgrades, gold lava immunity, built-in Void Model Features 3D armour engine and Infinity Armour sets and Infinity Blade swords and own Infinity tools (Infinpain>Infinron>InfinGold>Infindia>Infinrite) with High (3D) / Low (2D) client quality toggle. Apotheosis-ready: tools/armour can be reforged and gemmed. Ships its own FTB Quests chapter: installs on first start if FTB Quests is present, and updates itself (with backup) when the mod updates. Config: install_quests / update_quests. Missy the follower: walking quest book and guide, /ik missy summon, right-click to chat, sneak-click to sit. Pre-programmed lines, no AI in game. One jar: remove old 3d-test and void-model-features jars.
+A soulbound starter kit given once on first login, with infinite cookie, repair toolbox, tier upgrades, gold lava immunity, built-in Void Model Features 3D armour engine and Infinity Armour sets and Infinity Blade swords and own Infinity tools (Infinpain>Infinron>InfinGold>Infindia>Infinrite) with High (3D) / Low (2D) client quality toggle. Apotheosis-ready: tools/armour can be reforged and gemmed. Ships its own FTB Quests chapter: installs on first start if FTB Quests is present, and updates itself (with backup) when the mod updates. Config: install_quests / update_quests. 0.5.6: tier hoes, one Infinity Hoe-Can (8 buckets, area 1/3/5/7/9 on Numpad 6, sneak-click toggles hoe/water), tier-name kit commands, equipped armour icons, one-tier shield with small centred infinity, bigger third-person / smaller first-person shield. Missy the follower: walking quest book and guide, /ik missy summon, right-click to chat, sneak-click to sit. Pre-programmed lines, no AI in game. One jar: remove old 3d-test and void-model-features jars.
 '''
 
 [[dependencies.infinitykit]]
