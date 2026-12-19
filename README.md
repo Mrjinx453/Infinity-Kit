@@ -89,6 +89,8 @@ JEI / REI / EMI optional · Apotheosis gem-able · FTB Quests optional
 
 
 ## ⚙️ Config
+Features are toggleable / editable in config where set — plain comments explain each option.
+
 <details>
 <summary><b>infinitykit-common.toml</b></summary>
 
