@@ -1,4 +1,6 @@
 package uk.infinitesummergaming.infinitykit.client;
+import uk.infinitesummergaming.infinitykit.items.HoeCanPayload;
+import uk.infinitesummergaming.infinitykit.items.HoeCanItem;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;

@@ -1,4 +1,5 @@
 package uk.infinitesummergaming.infinitykit;
+import uk.infinitesummergaming.infinitykit.config.InfinityKitConfig;
 
 import com.mojang.logging.LogUtils;
 import java.io.InputStream;

@@ -1,4 +1,17 @@
 package uk.infinitesummergaming.infinitykit;
+import uk.infinitesummergaming.infinitykit.follower.MissyLines;
+import uk.infinitesummergaming.infinitykit.follower.MissyEntity;
+import uk.infinitesummergaming.infinitykit.items.ToolboxItem;
+import uk.infinitesummergaming.infinitykit.items.KitUpgradeRecipe;
+import uk.infinitesummergaming.infinitykit.items.KitTiers;
+import uk.infinitesummergaming.infinitykit.items.KitSmithingRecipe;
+import uk.infinitesummergaming.infinitykit.items.KitRepairRecipe;
+import uk.infinitesummergaming.infinitykit.items.InfinityHoeItem;
+import uk.infinitesummergaming.infinitykit.items.InfiniteCookieItem;
+import uk.infinitesummergaming.infinitykit.items.HoeCanPayload;
+import uk.infinitesummergaming.infinitykit.items.HoeCanItem;
+import uk.infinitesummergaming.infinitykit.items.GearItem;
+import uk.infinitesummergaming.infinitykit.config.InfinityKitConfig;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
