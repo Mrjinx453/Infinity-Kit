@@ -1,4 +1,5 @@
 package uk.infinitesummergaming.infinitykit.client;
+import uk.infinitesummergaming.infinitykit.follower.MissyEntity;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
