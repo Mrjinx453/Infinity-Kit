@@ -20,6 +20,10 @@ You may look at them to learn technique. You may not copy, modify,
 redistribute, or use them in another project without written permission
 from Dark. Ask first — borrowing may be allowed.
 
+## DJ exception
+DJ is free to use any of this — code, assets, art and names —
+without asking, under any terms he chooses.
+
 ## No warranty
 Provided as-is, without warranty. Not affiliated with Mojang, Microsoft,
 or any game studio. Fan-made work.
